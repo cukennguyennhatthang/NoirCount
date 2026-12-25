@@ -1,18 +1,20 @@
 <p align="center">
-  <img src="./logo.png" alt="NoirCount Logo" width="96" />
+  <img src="./logo.png" width="96" alt="NoirCount Logo" />
 </p>
 
 <h1 align="center">NoirCount — NoirSuite</h1>
 
 <p align="center">
-  A minimalist, offline-ready, single-file HTML New Year & multi-year countdown web app designed with the <strong>NoirSuite Liquid Glass & OLED</strong> aesthetic.
+  Minimalist, offline-first single-file countdown timer for every year &amp; custom events, built with OLED Liquid Glass UI.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/NoirSuite-Single--File%20HTML-000000?style=flat-square" alt="Single-File HTML" />
-  <img src="https://img.shields.io/badge/Offline-100%25%20Ready-16a34a?style=flat-square" alt="Offline Ready" />
-  <img src="https://img.shields.io/badge/Languages-43%20%26%20RTL-2563eb?style=flat-square" alt="43 Languages" />
+  <img src="https://img.shields.io/badge/Single--File-HTML-0a0a0c?style=flat-square" alt="Single-File HTML" />
+  <img src="https://img.shields.io/badge/Languages-43%20%28RTL%29-2563eb?style=flat-square" alt="43 Languages" />
   <img src="https://img.shields.io/badge/UI-Liquid%20Glass%20%26%20OLED-52525b?style=flat-square" alt="Liquid Glass" />
+  <a href="https://www.tiktok.com/@nnt.nw">
+    <img src="https://img.shields.io/badge/TikTok-%40nnt.nw-000000?style=flat-square&logo=tiktok&logoColor=white" alt="TikTok @nnt.nw" />
+  </a>
 </p>
 
 ---
@@ -20,18 +22,19 @@
 ## Screenshots
 
 <p align="center">
-  <img src="./Preview/preview1.png" alt="NoirCount — Default Horizontal Split & Top Dock" width="100%" />
+  <img src="./Preview/preview1.png" alt="NoirCount - Default Horizontal & Top Dock Layout" width="100%" />
 </p>
 
-| Supports 48 Languages | Noir Studio Customizer |
+| Year Only / Focus Mode (OLED) | Noir Studio Customizer |
 | :---: | :---: |
-| <img src="./Preview/preview2.png" alt="NoirCount Preview 2" width="100%" /> | <img src="./Preview/preview3.png" alt="NoirCount Preview 3" width="100%" /> |
+| <img src="./Preview/preview2.png" alt="Year Only Focus Mode" width="100%" /> | <img src="./Preview/preview3.png" alt="Noir Studio Customizer" width="100%" /> |
 
 ---
 
 ## Key Features
 
 ### 1. Automatic Countdown for Every Year
+
 * **Forever Auto Mode (`NEXT YR`):** Automatically counts down to `00:00:00 on Jan 1` of the upcoming year. At midnight, it triggers Canvas fireworks, plays a celebratory chime (if sound is enabled), and seamlessly rolls over to the next year.
 * **Live All-Years Grid:** Displays multiple future milestones (`+1` to `+10 years`, `2050`, `2100`, etc.) ticking live every second. Includes dedicated **`HIDE` / `SHOW YEARS`** buttons on the stage and in the Dock.
 * **Auto-Cycle Mode (`CYCLE`):** Automatically rotates the main display through upcoming years at a customizable interval (2–15 seconds).
@@ -39,6 +42,7 @@
 * **Custom Events:** Enter any year (`1 – 9999`) or pick a specific date & time with your own custom title/note.
 
 ### 2. Liquid Glass UI & Noir Studio
+
 * **43 Global Languages (with RTL support):** Quick language picker with instant search right on the main screen, supporting 43 languages including full Right-to-Left (RTL) layout for Arabic, Hebrew, Persian, and Urdu.
 * **Focus Display Modes:** Switch effortlessly between `FULL`, `YEAR ONLY`, `TIMER`, `CLEAN` (Year + Timer), and `% ONLY` (Progress Bar), or toggle individual components on/off.
 * **Flexible Orientation & Layout:**
@@ -62,7 +66,7 @@
 ## Keyboard Shortcuts
 
 | Shortcut | Action |
-| :---: | :--- |
+| :--- | :--- |
 | `←` / `→` | Step target year backward / forward |
 | `R` | Return to automatic next-year mode (`NEXT YR`) |
 | `C` | Toggle Auto-Cycle mode (`CYCLE`) |
@@ -79,8 +83,9 @@
 
 ---
 
-## Feedback & Bug Reports
+## Feedback & Connect
 
-Found a bug or have a feature request for **NoirCount**? Click the **`FEEDBACK`** button directly on the main screen or email us at:
+Found a bug or have a feature request for **NoirCount**? Click the **`FEEDBACK`** button directly on the main screen or reach out via:
 
 * **Email:** `noirsuite@hotmail.com`
+* **TikTok:** [@nnt.nw](https://www.tiktok.com/@nnt.nw)
