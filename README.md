@@ -23,7 +23,7 @@
   <img src="./Preview/preview1.png" alt="NoirCount — Default Horizontal Split & Top Dock" width="100%" />
 </p>
 
-| Year Only / Focus Mode (OLED) | Noir Studio Customizer |
+| Supports 48 Languages | Noir Studio Customizer |
 | :---: | :---: |
 | <img src="./Preview/preview2.png" alt="NoirCount Preview 2" width="100%" /> | <img src="./Preview/preview3.png" alt="NoirCount Preview 3" width="100%" /> |
 
