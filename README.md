@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/logo.png" width="120" alt="NoirCount Logo" />
+  <img src="logo.png" width="120" alt="NoirCount Logo" />
 </p>
 
 <h1 align="center">NoirCount — NoirSuite</h1>
@@ -21,12 +21,12 @@
 ## Hình ảnh giao diện (Screenshots)
 
 <p align="center">
-  <img src="./assets/preview.png" alt="NoirCount — Giao diện mặc định (Chia ngang & Dock trên)" width="100%" />
+  <img src="preview.png" alt="NoirCount — Giao diện mặc định (Chia ngang & Dock trên)" width="100%" />
 </p>
 
 | Chế độ Chỉ Năm (OLED) | Tùy chỉnh Noir Studio |
 | :---: | :---: |
-| <img src="./assets/preview-year-only.png" alt="Chế độ Chỉ Năm" width="100%" /> | <img src="./assets/preview-studio.png" alt="Bảng tùy chỉnh Noir Studio" width="100%" /> |
+| <img src="preview-year-only.png" alt="Chế độ Chỉ Năm" width="100%" /> | <img src="./assets/preview-studio.png" alt="Bảng tùy chỉnh Noir Studio" width="100%" /> |
 
 > **Lưu ý cấu trúc thư mục ảnh:** Tạo thư mục `assets/` cùng cấp với `README.md` và đặt các ảnh tương ứng (`logo.png`, `preview.png`, `preview-year-only.png`, `preview-studio.png`) để hiển thị đầy đủ trên GitHub.
 
