@@ -1,87 +1,86 @@
 <p align="center">
-  <img src="logo.png" width="120" alt="NoirCount Logo" />
+  <img src="./logo.png" alt="NoirCount Logo" width="96" />
 </p>
 
 <h1 align="center">NoirCount — NoirSuite</h1>
 
 <p align="center">
-  Ứng dụng web đếm ngược năm mới (và mọi mốc thời gian) theo phong cách <strong>Liquid Glass & OLED</strong> thuộc hệ sinh thái <strong>NoirSuite</strong>.<br />
-  Đóng gói trong <strong>một file HTML duy nhất</strong>, không phụ thuộc CDN, chạy mượt 100% ngoại tuyến (offline).
+  A minimalist, offline-ready, single-file HTML New Year & multi-year countdown web app designed with the <strong>NoirSuite Liquid Glass & OLED</strong> aesthetic.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Single--File-HTML-000000?style=flat-square" alt="Single-File HTML" />
-  <img src="https://img.shields.io/badge/Offline-100%25-16a34a?style=flat-square" alt="Offline Ready" />
-  <img src="https://img.shields.io/badge/Languages-43%20%2B%20RTL-2563eb?style=flat-square" alt="43 Languages" />
+  <img src="https://img.shields.io/badge/NoirSuite-Single--File%20HTML-000000?style=flat-square" alt="Single-File HTML" />
+  <img src="https://img.shields.io/badge/Offline-100%25%20Ready-16a34a?style=flat-square" alt="Offline Ready" />
+  <img src="https://img.shields.io/badge/Languages-43%20%26%20RTL-2563eb?style=flat-square" alt="43 Languages" />
   <img src="https://img.shields.io/badge/UI-Liquid%20Glass%20%26%20OLED-52525b?style=flat-square" alt="Liquid Glass" />
 </p>
 
 ---
 
-## Hình ảnh giao diện (Screenshots)
+## Screenshots
 
 <p align="center">
-  <img src="./Preview/preview1.png" alt="NoirCount - Giao diện mặc định" width="100%" />
+  <img src="./Preview/preview1.png" alt="NoirCount — Default Horizontal Split & Top Dock" width="100%" />
 </p>
 
-| Hổ trợ 48 ngôn ngữ| Tùy chỉnh Noir Studio |
+| Year Only / Focus Mode (OLED) | Noir Studio Customizer |
 | :---: | :---: |
-| <img src="./Preview/preview2.png" alt="Preview 2" width="100%" /> | <img src="./Preview/preview3.png" alt="Preview 3" width="100%" /> |
+| <img src="./Preview/preview2.png" alt="NoirCount Preview 2" width="100%" /> | <img src="./Preview/preview3.png" alt="NoirCount Preview 3" width="100%" /> |
 
 ---
 
-## Tính năng nổi bật
+## Key Features
 
-### 1. Đếm ngược tự động cho mọi năm
+### 1. Automatic Countdown for Every Year
+* **Forever Auto Mode (`NEXT YR`):** Automatically counts down to `00:00:00 on Jan 1` of the upcoming year. At midnight, it triggers Canvas fireworks, plays a celebratory chime (if sound is enabled), and seamlessly rolls over to the next year.
+* **Live All-Years Grid:** Displays multiple future milestones (`+1` to `+10 years`, `2050`, `2100`, etc.) ticking live every second. Includes dedicated **`HIDE` / `SHOW YEARS`** buttons on the stage and in the Dock.
+* **Auto-Cycle Mode (`CYCLE`):** Automatically rotates the main display through upcoming years at a customizable interval (2–15 seconds).
+* **Dynamic Progress Bar:** Automatically recalculates progress for the selected target year (e.g., `2026 → 2050`) or any custom event date.
+* **Custom Events:** Enter any year (`1 – 9999`) or pick a specific date & time with your own custom title/note.
 
-* **Tự động mãi mãi (`NĂM KẾ`):** Mặc định đếm ngược tới `00:00:00 ngày 01/01` của năm tiếp theo. Khi qua giao thừa sẽ tự động bắn pháo hoa Canvas, phát chuông chúc mừng (nếu bật âm thanh) và chuyển sang năm sau nữa.
-* **Lưới tất cả các năm đang tự chạy:** Hiển thị đồng thời nhiều mốc năm tương lai (`+1` đến `+10 năm`, `2050`, `2100`...) chạy trực tiếp từng giây. Có nút **`ẨN` / `HIỆN CÁC NĂM`** riêng biệt ngay trên giao diện và trên thanh Dock.
-* **Chế độ `TỰ CHẠY` (Auto-Cycle):** Tự động luân phiên qua lần lượt từng năm theo chu kỳ tùy chỉnh (2–15 giây).
-* **Thanh tiến độ động:** Tự tính phần trăm tiến độ theo đúng mốc năm đang chọn (ví dụ `2026 → 2050`) hoặc mốc sự kiện tùy chỉnh.
-* **Sự kiện tùy chỉnh:** Hỗ trợ nhập năm bất kỳ (`1 – 9999`) hoặc chọn ngày giờ cụ thể kèm tiêu đề/ghi chú riêng.
+### 2. Liquid Glass UI & Noir Studio
+* **43 Global Languages (with RTL support):** Quick language picker with instant search right on the main screen, supporting 43 languages including full Right-to-Left (RTL) layout for Arabic, Hebrew, Persian, and Urdu.
+* **Focus Display Modes:** Switch effortlessly between `FULL`, `YEAR ONLY`, `TIMER`, `CLEAN` (Year + Timer), and `% ONLY` (Progress Bar), or toggle individual components on/off.
+* **Flexible Orientation & Layout:**
+  * Stage direction: `HORIZ` (default split view), `VERT`, or `FLIP`.
+  * Countdown tile flow: `4×1`, `2×2`, or `1×4` (ideal for vertical secondary displays).
+  * Floating Dock position: `TOP` (default), `BOTTOM`, `LEFT`, or `RIGHT`.
+  * Content alignment (`Left / Center / Right`) and stage rotation (`0° / 90° / -90°`).
+* **Deep Customization (Noir Studio):** 5 one-click presets, `AUTO / OLED / LIGHT` themes, custom Accent color picker, 5 year typography finishes (`Specular`, `Solid`, `Outline`, `Glow`, `Liquid Glass`), 5 background effects (`Radial`, `OLED`, `Grid`, `Aurora`, `Dots Matrix`), 4 number fonts, adjustable Glass Blur, Opacity, Corner Radius, and Milliseconds (`MS`).
+* **NoirSuite Utilities:** Offline Web Audio tick sound, OLED Burn-in protection (Pixel Shift), **ZEN** mode (hides all UI), **FULL** screen mode, and **JSON Backup / Restore**.
 
-### 2. Giao diện Liquid Glass & Noir Studio
+---
 
-* **43 ngôn ngữ toàn cầu (hỗ trợ RTL):** Nút chọn ngôn ngữ đặt trực tiếp bên ngoài màn hình kèm ô tìm kiếm nhanh, hỗ trợ đầy đủ tiếng Việt, tiếng Anh, Trung, Nhật, Hàn, Pháp, Đức, Tây Ban Nha, Nga, Thái... và 4 ngôn ngữ RTL (Ả Rập, Do Thái, Ba Tư, Urdu).
-* **Chế độ hiển thị tập trung (Focus Mode):** Chuyển nhanh giữa `ĐẦY ĐỦ`, `CHỈ NĂM`, `CHỈ ĐẾM`, `NĂM + ĐẾM`, `CHỈ %` hoặc bật/tắt riêng từng thành phần.
-* **Chỉnh Dọc / Ngang linh hoạt:**
-  * Hướng sân khấu: `NGANG` (mặc định), `DỌC`, `ĐẢO DỌC`.
-  * Xếp thẻ đếm ngược: `4×1`, `2×2`, `1×4`.
-  * Vị trí Dock: `TRÊN` (mặc định), `DƯỚI`, `TRÁI`, `PHẢI`.
-  * Căn lề nội dung và xoay sân khấu `0° / 90° / -90°` cho màn hình phụ đặt dọc.
-* **Tùy biến sâu (Noir Studio):** 5 Preset giao diện 1 chạm, chế độ màu `AUTO / OLED / LIGHT`, màu nhấn Accent tự do, 5 kiểu chữ số năm (`Specular`, `Solid`, `Outline`, `Glow`, `Liquid Glass`), 5 hiệu ứng nền (`Radial`, `OLED`, `Grid`, `Aurora`, `Dots`), 4 phông chữ số, độ mờ kính (Blur), độ đục, bo góc thẻ, Mili-giây (MS).
-* **Tiện ích NoirSuite:** Âm thanh tích tắc Web Audio ngoại tuyến, chống Burn-in OLED (Pixel Shift), chế độ **ZEN** ẩn toàn bộ UI, toàn màn hình (**FULL**), và **Sao lưu / Khôi phục cấu hình bằng JSON**.
+## Usage
 
-## Cách sử dụng
+1. Download `NoirCount.html`.
+2. Open it directly in any modern web browser (Firefox, Chrome, Safari, Edge) — zero dependencies, works 100% offline.
+3. Click **`CUSTOM`** (or press `S`) to open **Noir Studio** and personalize your display. All preferences are saved automatically in your browser.
 
-1. Tải file `NoirCount.html` về máy.
-2. Mở trực tiếp bằng bất kỳ trình duyệt nào (Firefox, Chrome, Safari, Edge) — không cần cài đặt hay kết nối mạng.
-3. Nhấn **`TÙY CHỈNH`** (hoặc phím `S`) để mở bảng **Noir Studio** và cá nhân hóa giao diện. Mọi thiết lập sẽ tự động lưu vào trình duyệt.
+---
 
-## Phím tắt nhanh
+## Keyboard Shortcuts
 
-| Phím tắt | Chức năng |
-| :--- | :--- |
-| `←` / `→` | Lùi / Tiến năm mục tiêu |
-| `R` | Quay về chế độ tự động năm tiếp theo (`NĂM KẾ`) |
-| `C` | Bật / Tắt chế độ tự chạy luân phiên các năm (`TỰ CHẠY`) |
-| `M` | Chuyển nhanh chế độ hiển thị tập trung (`ĐẦY ĐỦ` / `CHỈ NĂM` / ...) |
-| `O` | Đổi hướng sân khấu (`NGANG` / `DỌC` / `ĐẢO`) |
-| `Y` | Ẩn / Hiện thanh tất cả các năm ở dưới |
-| `L` | Đổi bố cục phong cách (`GIANT` / `POSTER` / `CLASSIC` / `MINIMAL`) |
-| `T` | Chuyển nhanh chế độ màu (`AUTO` / `OLED` / `LIGHT`) |
-| `S` | Mở / Đóng bảng Tùy chỉnh (**Noir Studio**) |
-| `H` | Bật / Tắt chế độ **ZEN** (ẩn toàn bộ UI; chạm đúp màn hình để thoát) |
-| `F` | Bật / Tắt toàn màn hình (**FULL**) |
-| `Space` | Bắn pháo hoa |
-| `Esc` | Đóng hộp thoại / bảng tùy chỉnh đang mở |
+| Shortcut | Action |
+| :---: | :--- |
+| `←` / `→` | Step target year backward / forward |
+| `R` | Return to automatic next-year mode (`NEXT YR`) |
+| `C` | Toggle Auto-Cycle mode (`CYCLE`) |
+| `M` | Cycle Focus Display Modes (`FULL` / `YEAR ONLY` / `TIMER` / ...) |
+| `O` | Switch Stage Orientation (`HORIZ` / `VERT` / `FLIP`) |
+| `Y` | Show / Hide the bottom All-Years grid |
+| `L` | Cycle Visual Layouts (`GIANT` / `POSTER` / `CLASSIC` / `MINIMAL`) |
+| `T` | Switch Theme (`AUTO` / `OLED` / `LIGHT`) |
+| `S` | Open / Close **Noir Studio** customizer |
+| `H` | Toggle **ZEN** mode (hides all UI; double-click stage to exit) |
+| `F` | Toggle Fullscreen (`FULL`) |
+| `Space` | Launch fireworks |
+| `Esc` | Close any open modal or drawer |
 
-## Phản hồi & Báo lỗi
+---
 
-Nếu bạn gặp lỗi hoặc có ý tưởng cải tiến cho **NoirCount**, hãy bấm nút **`GÓP Ý`** ngay trên màn hình chính hoặc gửi email trực tiếp về:
+## Feedback & Bug Reports
+
+Found a bug or have a feature request for **NoirCount**? Click the **`FEEDBACK`** button directly on the main screen or email us at:
 
 * **Email:** `noirsuite@hotmail.com`
-
----
-
-<p align="center"><em>Một sản phẩm thuộc hệ sinh thái <strong>NoirSuite</strong>.</em></p>
