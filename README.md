@@ -21,14 +21,12 @@
 ## Hình ảnh giao diện (Screenshots)
 
 <p align="center">
-  <img src="preview.png" alt="NoirCount — Giao diện mặc định (Chia ngang & Dock trên)" width="100%" />
+  <img src="./Preview/preview1.png" alt="NoirCount - Giao diện mặc định" width="100%" />
 </p>
 
-| Chế độ Chỉ Năm (OLED) | Tùy chỉnh Noir Studio |
+| Hổ trợ 48 ngôn ngữ| Tùy chỉnh Noir Studio |
 | :---: | :---: |
-| <img src="preview-year-only.png" alt="Chế độ Chỉ Năm" width="100%" /> | <img src="./assets/preview-studio.png" alt="Bảng tùy chỉnh Noir Studio" width="100%" /> |
-
-> **Lưu ý cấu trúc thư mục ảnh:** Tạo thư mục `assets/` cùng cấp với `README.md` và đặt các ảnh tương ứng (`logo.png`, `preview.png`, `preview-year-only.png`, `preview-studio.png`) để hiển thị đầy đủ trên GitHub.
+| <img src="./Preview/preview2.png" alt="Preview 2" width="100%" /> | <img src="./Preview/preview3.png" alt="Preview 3" width="100%" /> |
 
 ---
 
