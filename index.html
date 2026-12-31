@@ -1482,6 +1482,82 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    /* New Year Auto-Fireworks Celebration Banner */
+    .celebrate-bar {
+      position: fixed;
+      top: calc(68px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px) scale(0.95);
+      z-index: 28;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px 8px 16px;
+      border-radius: var(--radius-pill);
+      border-color: var(--border-specular);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+      opacity: 0;
+      pointer-events: none;
+      max-width: calc(100vw - 24px);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    :root[data-dock-pos="bottom"] .celebrate-bar {
+      top: calc(68px + env(safe-area-inset-top));
+    }
+
+    .celebrate-bar.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .celebrate-spark {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 12px #fbbf24, 0 0 22px rgba(251, 191, 36, 0.65);
+      animation: pulse 0.9s infinite ease-in-out;
+      flex: 0 0 auto;
+    }
+
+    .celebrate-stop {
+      flex: 0 0 auto;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface-hover);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .celebrate-stop:hover {
+      background: var(--accent);
+      color: var(--accent-inv);
+      border-color: transparent;
+    }
+
+    body.celebrating h1#yearTitle {
+      filter: drop-shadow(0 0 28px rgba(var(--accent-rgb), 0.45)) drop-shadow(0 0 56px rgba(251, 191, 36, 0.3));
+      animation: nyPulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes nyPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
     /* RTL & Multi-Language Support */
     html[dir="rtl"] .drawer {
       right: auto;
@@ -2033,6 +2109,12 @@
 
   <div class="toast glass" id="toast"></div>
 
+  <div class="celebrate-bar glass" id="celebrateBar" role="status" aria-live="polite">
+    <span class="celebrate-spark" aria-hidden="true"></span>
+    <span id="celebrateText">CHÚC MỪNG NĂM MỚI 2027</span>
+    <button class="celebrate-stop" id="btnStopShow" type="button" data-i18n="stopShowBtn">DỪNG</button>
+  </div>
+
   <div class="stage-shell" id="stageShell">
     <main class="stage" id="stage">
       <div class="custom-subtitle" id="customSubtitleEl"></div>
@@ -2420,7 +2502,9 @@
             <div class="toggle-row" id="togSound"><span data-i18n="togSound">Âm thanh tích tắc (Offline)</span><span class="switch"></span></div>
             <div class="toggle-row" id="togBurnIn"><span data-i18n="togBurnIn">Chống Burn-in OLED (Pixel Shift)</span><span class="switch"></span></div>
             <div class="toggle-row" id="togWakeLock"><span data-i18n="togWakeLock">Giữ sáng màn hình (Wake Lock)</span><span class="switch"></span></div>
+            <div class="toggle-row" id="togAutoFx"><span data-i18n="togAutoFx">Pháo hoa tự động giao thừa</span><span class="switch"></span></div>
           </div>
+          <button class="seg-btn" id="btnTestNewYear" type="button" data-i18n="btnTestNewYear" style="margin-top:4px;">THỬ GIAO THỪA (5s)</button>
         </div>
 
         <div class="ctrl-group">
@@ -2550,6 +2634,7 @@
         soundOn: false,
         oledShift: false,
         wakeLock: false,
+        autoFireworks: true,
         lang: "vi"
       };
 
@@ -2630,7 +2715,7 @@
 
       const FEEDBACK_EMAIL = "noirsuite@hotmail.com";
       const APP_VERSION = "NoirCount 1.0 (NoirSuite)";
-      const LANG_PACKS = {"vi":{"name":"Tiếng Việt","locale":"vi-VN","rtl":false,"autoTag":"TỰ ĐỘNG • ĐẾM NGƯỢC MỌI NĂM","cycleTag":"TỰ CHẠY • LUÂN PHIÊN CÁC NĂM","customFutureTag":"TÙY CHỌN • ĐẾM NGƯỢC","customPastTag":"MỐC QUÁ KHỨ • ĐÃ QUA","customEventTag":"SỰ KIỆN TÙY CHỈNH","leap":"NĂM NHUẬN","days":"NGÀY","hours":"GIỜ","mins":"PHÚT","secs":"GIÂY","dayUnit":"n","progressCurrent":"TIẾN ĐỘ NĂM {y}","progressRange":"TIẾN ĐỘ {from} → {to}","progressDone":"NĂM {y} • ĐÃ HOÀN THÀNH","progressEvent":"TIẾN ĐỘ TỚI {s}","allYearsHeading":"TẤT CẢ CÁC NĂM • ĐANG TỰ CHẠY","cycleHintIdle":"BẤM VÀO NĂM BẤT KỲ HOẶC BẬT TỰ CHẠY","cycleHintOn":"ĐANG TỰ CHUYỂN MỖI {s} GIÂY","target":"00:00:00 • 01/01/{y}","happyNewYear":"CHÚC MỪNG NĂM MỚI {y} • ĐANG TỰ ĐẾM NGƯỢC TỚI {next}","elapsedPast":"ĐÃ QUA NGÀY 01/01/{y} ĐƯỢC {d} NGÀY","elapsedEvent":"ĐÃ QUA MỐC SỰ KIỆN ĐƯỢC {d} NGÀY","invalidYear":"VUI LÒNG NHẬP NĂM HỢP LỆ (1 – 9999)","zenHint":"Nhấn H hoặc chạm đúp để hiện giao diện","autoBtn":"NĂM KẾ","cycleBtn":"TỰ CHẠY","customBtn":"TÙY CHỈNH","yearPh":"Năm","nextBadge":"NĂM KẾ","focusFull":"ĐẦY ĐỦ","focusYear":"CHỈ NĂM","focusTimer":"CHỈ ĐẾM","focusClean":"NĂM + ĐẾM","focusProg":"CHỈ %","focusCustom":"RIÊNG","dirVert":"DỌC","dirHoriz":"NGANG","dirRev":"ĐẢO","drawerTitle":"NOIR STUDIO • TÙY CHỈNH","resetBtn":"ĐẶT LẠI","tabView":"HIỂN THỊ","tabOrient":"DỌC/NGANG","tabStyle":"GIAO DIỆN","tabExtra":"NÂNG CAO","lblFocus":"CHẾ ĐỘ TẬP TRUNG (PHÍM M)","lblComponents":"BẬT / TẮT TỪNG THÀNH PHẦN","lblPresets":"PRESET GIAO DIỆN NHANH","lblStageDir":"HƯỚNG SÂN KHẤU (PHÍM O)","lblTilesFlow":"XẾP THẺ ĐẾM NGƯỢC","lblDockPos":"VỊ TRÍ THANH DOCK","lblAlign":"CĂN LỀ NỘI DUNG","lblRotate":"XOAY SÂN KHẤU (MÀN HÌNH PHỤ)","lblLayout":"BỐ CỤC PHONG CÁCH (PHÍM L)","lblYearScale":"KÍCH THƯỚC NĂM","lblClockScale":"KÍCH THƯỚC ĐẾM NGƯỢC","lblYearTrack":"GIÃN CHỮ SỐ NĂM","lblTheme":"CHẾ ĐỘ MÀU","lblAccent":"MÀU NHẤN (ACCENT)","lblYearStyle":"KIỂU SỐ NĂM","lblBgStyle":"HIỆU ỨNG NỀN","lblFont":"PHÔNG CHỮ SỐ","lblBlur":"ĐỘ MỜ KÍNH (BLUR)","lblAlpha":"ĐỘ ĐỤC BỀ MẶT KÍNH","lblRadius":"ĐỘ BO GÓC THẺ","lblCustomSub":"TIÊU ĐỀ / GHI CHÚ RIÊNG","lblCustomDate":"MỐC NGÀY GIỜ TÙY CHỈNH","lblCycleSpeed":"TỐC ĐỘ TỰ CHẠY CÁC NĂM","lblUtils":"TIỆN ÍCH NOIRSUITE","lblLang":"NGÔN NGỮ (43 NGÔN NGỮ)","lblBackup":"SAO LƯU / KHÔI PHỤC","lblFeedbackSec":"PHẢN HỒI & BÁO LỖI","togYear":"Hiển thị Số Năm","togCountdown":"Hiển thị Đếm ngược chính","togProgress":"Hiển thị Thanh tiến độ","togAllYears":"Hiển thị Lưới tất cả các năm","togMeta":"Nhãn chế độ & ngày mốc","togStepBtns":"Nút − / + đổi năm hai bên","togUnitLabels":"Nhãn đơn vị (NGÀY / GIỜ / ...)","togMs":"Hiển thị Mili-giây (MS)","togClock":"Đồng hồ hiện tại góc trên","togSound":"Âm thanh tích tắc (Offline)","togBurnIn":"Chống Burn-in OLED (Pixel Shift)","btnExport":"SAO CHÉP JSON","btnImport":"DÁN JSON","copiedToast":"Đã sao chép cấu hình JSON","importedToast":"Đã khôi phục cấu hình","invalidJsonToast":"JSON không hợp lệ","fbBtn":"GÓP Ý","fbTitle":"GỬI PHẢN HỒI • NOIRSUITE","fbTypeBug":"BÁO LỖI","fbTypeFeature":"ĐỀ XUẤT","fbTypeGeneral":"GÓP Ý","fbSubPh":"Tiêu đề phản hồi...","fbMsgPh":"Mô tả chi tiết lỗi hoặc ý tưởng của bạn...","fbAttach":"Đính kèm thông tin thiết bị & giao diện","fbSend":"GỬI EMAIL","fbCopy":"CHÉP EMAIL","fbCopied":"Đã chép: noirsuite@hotmail.com","fbOpened":"Đang mở ứng dụng Email...","fbNeedMsg":"Vui lòng nhập nội dung phản hồi","yearsDockBtn":"CÁC NĂM","hideYearsBtn":"ẨN","showYearsBtn":"HIỆN CÁC NĂM","togWakeLock":"Giữ sáng màn hình (Wake Lock)","zenFallbackToast":"Đang bật chế độ toàn màn hình Zen"},"en":{"name":"English","locale":"en-US","rtl":false,"autoTag":"AUTO • ALL YEARS","cycleTag":"AUTO-CYCLE • ALL YEARS","customFutureTag":"CUSTOM • COUNTDOWN","customPastTag":"PAST • ELAPSED","customEventTag":"CUSTOM EVENT","leap":"LEAP YEAR","days":"DAYS","hours":"HOURS","mins":"MINS","secs":"SECS","dayUnit":"d","progressCurrent":"YEAR {y} PROGRESS","progressRange":"PROGRESS {from} → {to}","progressDone":"YEAR {y} • COMPLETED","progressEvent":"PROGRESS TO {s}","allYearsHeading":"ALL YEARS • LIVE COUNTDOWN","cycleHintIdle":"CLICK ANY YEAR OR ENABLE CYCLE","cycleHintOn":"AUTO-SWITCHING EVERY {s}S","target":"00:00:00 • JAN 01, {y}","happyNewYear":"HAPPY NEW YEAR {y} • NOW COUNTING TO {next}","elapsedPast":"{d} DAYS PASSED SINCE JAN 01, {y}","elapsedEvent":"{d} DAYS PASSED SINCE EVENT","invalidYear":"ENTER A VALID YEAR (1 – 9999)","zenHint":"Press H or double-tap to show UI","autoBtn":"NEXT YR","cycleBtn":"CYCLE","customBtn":"CUSTOM","yearPh":"Year","nextBadge":"NEXT","focusFull":"FULL","focusYear":"YEAR ONLY","focusTimer":"TIMER","focusClean":"CLEAN","focusProg":"% ONLY","focusCustom":"CUSTOM","dirVert":"VERT","dirHoriz":"HORIZ","dirRev":"FLIP","drawerTitle":"NOIR STUDIO • CUSTOMIZER","resetBtn":"RESET","tabView":"DISPLAY","tabOrient":"LAYOUT","tabStyle":"STYLE","tabExtra":"MORE","lblFocus":"FOCUS MODE (KEY M)","lblComponents":"TOGGLE COMPONENTS","lblPresets":"QUICK PRESETS","lblStageDir":"STAGE ORIENTATION (KEY O)","lblTilesFlow":"COUNTDOWN TILES FLOW","lblDockPos":"DOCK POSITION","lblAlign":"CONTENT ALIGNMENT","lblRotate":"STAGE ROTATION","lblLayout":"VISUAL LAYOUT (KEY L)","lblYearScale":"YEAR SIZE","lblClockScale":"COUNTDOWN SIZE","lblYearTrack":"YEAR LETTER SPACING","lblTheme":"COLOR MODE","lblAccent":"ACCENT COLOR","lblYearStyle":"YEAR FINISH","lblBgStyle":"BACKGROUND EFFECT","lblFont":"NUMBER FONT","lblBlur":"GLASS BLUR","lblAlpha":"GLASS OPACITY","lblRadius":"CARD CORNER RADIUS","lblCustomSub":"CUSTOM TITLE / NOTE","lblCustomDate":"CUSTOM EVENT DATE & TIME","lblCycleSpeed":"AUTO-CYCLE INTERVAL","lblUtils":"NOIRSUITE UTILITIES","lblLang":"LANGUAGE (43 LANGUAGES)","lblBackup":"BACKUP / RESTORE","lblFeedbackSec":"FEEDBACK & BUG REPORT","togYear":"Show Year","togCountdown":"Show Main Countdown","togProgress":"Show Progress Bar","togAllYears":"Show All-Years Grid","togMeta":"Mode Tag & Target Date","togStepBtns":"Year − / + Step Buttons","togUnitLabels":"Unit Labels (DAYS / HOURS...)","togMs":"Show Milliseconds (MS)","togClock":"Show Live Clock","togSound":"Tick Sound (Offline)","togBurnIn":"OLED Burn-in Shift","btnExport":"COPY JSON","btnImport":"PASTE JSON","copiedToast":"Copied settings JSON","importedToast":"Settings restored","invalidJsonToast":"Invalid JSON","fbBtn":"FEEDBACK","fbTitle":"SEND FEEDBACK • NOIRSUITE","fbTypeBug":"BUG REPORT","fbTypeFeature":"FEATURE","fbTypeGeneral":"FEEDBACK","fbSubPh":"Subject...","fbMsgPh":"Describe the bug or your suggestion...","fbAttach":"Attach viewport & app diagnostics","fbSend":"SEND EMAIL","fbCopy":"COPY EMAIL","fbCopied":"Copied: noirsuite@hotmail.com","fbOpened":"Opening mail client...","fbNeedMsg":"Please write a message first","yearsDockBtn":"YEARS","hideYearsBtn":"HIDE","showYearsBtn":"SHOW YEARS","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"zh-CN":{"name":"简体中文","locale":"zh-CN","rtl":false,"autoTag":"自动 • 每年倒计时","cycleTag":"自动轮播 • 所有年份","customFutureTag":"自定义 • 倒计时","customPastTag":"过去年份 • 已过","customEventTag":"自定义事件","leap":"闰年","days":"天","hours":"时","mins":"分","secs":"秒","dayUnit":"天","progressCurrent":"{y} 年进度","progressRange":"进度 {from} → {to}","progressDone":"{y} 年 • 已完成","progressEvent":"距离 {s} 进度","allYearsHeading":"所有年份 • 实时倒计时","cycleHintIdle":"点击任意年份或开启轮播","cycleHintOn":"每 {s} 秒自动切换","target":"00:00:00 • {y}/01/01","happyNewYear":"{y} 新年快乐 • 正在倒计时至 {next}","elapsedPast":"距离 {y}/01/01 已过 {d} 天","elapsedEvent":"距离该事件已过 {d} 天","invalidYear":"请输入有效年份 (1 – 9999)","zenHint":"按 H 或双击显示界面","autoBtn":"下一年","cycleBtn":"轮播","customBtn":"自定义","yearPh":"年份","nextBadge":"下一年","focusFull":"完整","focusYear":"仅年份","focusTimer":"仅倒计时","focusClean":"简洁","focusProg":"仅进度","focusCustom":"自定义","dirVert":"纵向","dirHoriz":"横向","dirRev":"反转","drawerTitle":"NOIR STUDIO • 自定义","resetBtn":"重置","tabView":"显示","tabOrient":"横竖排","tabStyle":"外观","tabExtra":"高级","lblFocus":"专注模式 (M键)","lblComponents":"显示组件开关","lblPresets":"快捷预设","lblStageDir":"舞台方向 (O键)","lblTilesFlow":"倒计时排列","lblDockPos":"Dock 位置","lblAlign":"对齐方式","lblRotate":"画面旋转","lblLayout":"风格布局 (L键)","lblTheme":"主题模式","lblAccent":"强调色","lblLang":"语言 (43种语言)","lblFeedbackSec":"反馈与报错","fbBtn":"反馈","fbTitle":"发送反馈 • NOIRSUITE","fbTypeBug":"报错","fbTypeFeature":"建议","fbTypeGeneral":"反馈","fbSubPh":"主题...","fbMsgPh":"请描述问题或建议...","fbAttach":"附带设备与视口信息","fbSend":"发送邮件","fbCopy":"复制邮箱","fbCopied":"已复制: noirsuite@hotmail.com","fbOpened":"正在打开邮件客户端...","fbNeedMsg":"请输入反馈内容","yearsDockBtn":"年份栏","hideYearsBtn":"隐藏","showYearsBtn":"显示年份栏","togWakeLock":"保持屏幕常亮 (Wake Lock)","zenFallbackToast":"已切换至纯净全屏模式"},"zh-TW":{"name":"繁體中文","locale":"zh-TW","rtl":false,"autoTag":"自動 • 每年倒數","cycleTag":"自動輪播 • 所有年份","customFutureTag":"自訂 • 倒數計時","customPastTag":"過去年份 • 已過","customEventTag":"自訂事件","leap":"閏年","days":"天","hours":"時","mins":"分","secs":"秒","dayUnit":"天","progressCurrent":"{y} 年進度","progressRange":"進度 {from} → {to}","progressDone":"{y} 年 • 已完成","progressEvent":"距離 {s} 進度","allYearsHeading":"所有年份 • 即時倒數","cycleHintIdle":"點擊任意年份或開啟輪播","cycleHintOn":"每 {s} 秒自動切換","target":"00:00:00 • {y}/01/01","happyNewYear":"{y} 新年快樂 • 正倒數至 {next}","elapsedPast":"距離 {y}/01/01 已過 {d} 天","elapsedEvent":"距離該事件已過 {d} 天","invalidYear":"請輸入有效年份 (1 – 9999)","zenHint":"按 H 或連點兩下顯示介面","autoBtn":"下一年","cycleBtn":"輪播","customBtn":"自訂","yearPh":"年份","nextBadge":"下一年","focusFull":"完整","focusYear":"僅年份","focusTimer":"僅倒數","focusClean":"簡潔","focusProg":"僅進度","focusCustom":"自訂","dirVert":"直向","dirHoriz":"橫向","dirRev":"反轉","drawerTitle":"NOIR STUDIO • 自訂","resetBtn":"重設","tabView":"顯示","tabOrient":"直橫排","tabStyle":"外觀","tabExtra":"進階","lblLang":"語言 (43種語言)","lblFeedbackSec":"意見回饋與回報","fbBtn":"回饋","fbTitle":"傳送回饋 • NOIRSUITE","fbTypeBug":"錯誤回報","fbTypeFeature":"功能建議","fbTypeGeneral":"意見","fbSend":"傳送郵件","fbCopy":"複製信箱","fbCopied":"已複製: noirsuite@hotmail.com","yearsDockBtn":"年份列","hideYearsBtn":"隱藏","showYearsBtn":"顯示年份列","togWakeLock":"保持螢幕恆亮 (Wake Lock)","zenFallbackToast":"已切換至純淨全螢幕模式"},"ja":{"name":"日本語","locale":"ja-JP","rtl":false,"autoTag":"自動 • すべての年","cycleTag":"自動切替 • 全年カウント","customFutureTag":"カスタム • カウントダウン","customPastTag":"過去 • 経過日数","customEventTag":"カスタムイベント","leap":"うるう年","days":"日","hours":"時間","mins":"分","secs":"秒","dayUnit":"日","progressCurrent":"{y}年の進行率","progressRange":"進行率 {from} → {to}","progressDone":"{y}年 • 完了","progressEvent":"{s}までの進行率","allYearsHeading":"すべての年 • リアルタイム","cycleHintIdle":"年をクリックまたは自動切替","cycleHintOn":"{s}秒ごとに自動切替中","target":"00:00:00 • {y}年1月1日","happyNewYear":"あけましておめでとう {y} • {next}へカウント中","elapsedPast":"{y}/01/01 から {d} 日経過","elapsedEvent":"イベントから {d} 日経過","invalidYear":"有効な年を入力してください (1 – 9999)","zenHint":"Hキーまたはダブルタップで表示","autoBtn":"来年","cycleBtn":"自動","customBtn":"設定","yearPh":"年","nextBadge":"来年","focusFull":"すべて","focusYear":"年のみ","focusTimer":"タイマー","focusClean":"シンプル","focusProg":"%のみ","focusCustom":"カスタム","dirVert":"縦","dirHoriz":"横","dirRev":"反転","drawerTitle":"NOIR STUDIO • カスタマイズ","resetBtn":"リセット","tabView":"表示","tabOrient":"縦/横","tabStyle":"外観","tabExtra":"詳細","lblLang":"言語 (43言語)","lblFeedbackSec":"フィードバック・不具合報告","fbBtn":"報告","fbTitle":"フィードバック • NOIRSUITE","fbTypeBug":"不具合","fbTypeFeature":"要望","fbTypeGeneral":"感想","fbSend":"メール送信","fbCopy":"メールコピー","fbCopied":"コピー完了: noirsuite@hotmail.com","yearsDockBtn":"年一覧","hideYearsBtn":"非表示","showYearsBtn":"年一覧を表示","togWakeLock":"画面を常時点灯 (Wake Lock)","zenFallbackToast":"ゼン全画面モードに切替ました"},"ko":{"name":"한국어","locale":"ko-KR","rtl":false,"autoTag":"자동 • 모든 연도","cycleTag":"자동 순환 • 모든 연도","customFutureTag":"사용자 지정 • 카운트다운","customPastTag":"과거 • 경과","customEventTag":"사용자 지정 이벤트","leap":"윤년","days":"일","hours":"시간","mins":"분","secs":"초","dayUnit":"일","progressCurrent":"{y}년 진행률","progressRange":"진행률 {from} → {to}","progressDone":"{y}년 • 완료","progressEvent":"{s}까지 진행률","allYearsHeading":"모든 연도 • 실시간 카운트다운","cycleHintIdle":"연도를 클릭하거나 자동 순환 켜기","cycleHintOn":"{s}초마다 자동 전환 중","target":"00:00:00 • {y}.01.01","happyNewYear":"새해 복 많이 받으세요 {y} • {next} 카운트다운 중","elapsedPast":"{y}.01.01 이후 {d}일 경과","elapsedEvent":"이벤트 이후 {d}일 경과","invalidYear":"유효한 연도를 입력하세요 (1 – 9999)","zenHint":"H 키 또는 두 번 탭하여 UI 표시","autoBtn":"내년","cycleBtn":"순환","customBtn":"설정","yearPh":"연도","nextBadge":"내년","focusFull":"전체","focusYear":"연도만","focusTimer":"타이머만","focusClean":"간편","focusProg":"%만","focusCustom":"사용자","dirVert":"세로","dirHoriz":"가로","dirRev":"반전","drawerTitle":"NOIR STUDIO • 사용자 지정","resetBtn":"초기화","tabView":"표시","tabOrient":"가로/세로","tabStyle":"스타일","tabExtra":"고급","lblLang":"언어 (43개 언어)","lblFeedbackSec":"피드백 및 버그 제보","fbBtn":"피드백","fbTitle":"피드백 보내기 • NOIRSUITE","fbTypeBug":"버그","fbTypeFeature":"제안","fbTypeGeneral":"의견","fbSend":"이메일 보내기","fbCopy":"이메일 복사","fbCopied":"복사됨: noirsuite@hotmail.com","yearsDockBtn":"연도바","hideYearsBtn":"숨김","showYearsBtn":"연도바 표시","togWakeLock":"화면 켜짐 유지 (Wake Lock)","zenFallbackToast":"깔끔한 젠 전체 화면으로 전환됨"},"fr":{"name":"Français","locale":"fr-FR","rtl":false,"autoTag":"AUTO • TOUTES LES ANNÉES","cycleTag":"CYCLE AUTO • TOUTES LES ANNÉES","customFutureTag":"PERSO • COMPTE À REBOURS","customPastTag":"PASSÉ • ÉCOULÉ","customEventTag":"ÉVÉNEMENT PERSO","leap":"BISSEXTILE","days":"JOURS","hours":"HEURES","mins":"MIN","secs":"SEC","dayUnit":"j","progressCurrent":"PROGRESSION {y}","progressRange":"PROGRESSION {from} → {to}","progressDone":"ANNÉE {y} • TERMINÉE","progressEvent":"PROGRESSION VERS {s}","allYearsHeading":"TOUTES LES ANNÉES • EN DIRECT","cycleHintIdle":"CLIQUEZ UNE ANNÉE OU ACTIVEZ LE CYCLE","cycleHintOn":"CHANGEMENT TOUTES LES {s}S","target":"00:00:00 • 01/01/{y}","happyNewYear":"BONNE ANNÉE {y} • EN ROUTE VERS {next}","elapsedPast":"{d} JOURS ÉCOULÉS DEPUIS LE 01/01/{y}","elapsedEvent":"{d} JOURS ÉCOULÉS","invalidYear":"ENTREZ UNE ANNÉE VALIDE (1 – 9999)","zenHint":"Appuyez sur H ou double-tapez","autoBtn":"AN SUIV.","cycleBtn":"CYCLE","customBtn":"PERSO","yearPh":"Année","nextBadge":"SUIV.","focusFull":"COMPLET","focusYear":"ANNÉE","focusTimer":"CHRONO","focusClean":"ÉPURÉ","focusProg":"% SEUL","focusCustom":"PERSO","dirVert":"VERT.","dirHoriz":"HORIZ.","dirRev":"INV.","drawerTitle":"NOIR STUDIO • OPTIONS","resetBtn":"RÉINIT.","tabView":"AFFICH.","tabOrient":"ORIENT.","tabStyle":"STYLE","tabExtra":"PLUS","lblLang":"LANGUE (43 LANGUES)","lblFeedbackSec":"RETOUR & SIGNALEMENT","fbBtn":"AVIS","fbTitle":"ENVOYER UN AVIS • NOIRSUITE","fbTypeBug":"BUG","fbTypeFeature":"IDÉE","fbTypeGeneral":"AVIS","fbSend":"ENVOYER","fbCopy":"COPIER EMAIL","fbCopied":"Copié : noirsuite@hotmail.com","yearsDockBtn":"ANNÉES","hideYearsBtn":"MASQ.","showYearsBtn":"AFFICHER LES ANNÉES","togWakeLock":"Garder l'écran allumé","zenFallbackToast":"Mode plein écran Zen activé"},"de":{"name":"Deutsch","locale":"de-DE","rtl":false,"autoTag":"AUTO • ALLE JAHRE","cycleTag":"AUTO-WECHSEL • ALLE JAHRE","customFutureTag":"EIGEN • COUNTDOWN","customPastTag":"VERGANGEN • VERSTRICHEN","customEventTag":"EIGENES EREIGNIS","leap":"SCHALTJAHR","days":"TAGE","hours":"STD","mins":"MIN","secs":"SEK","dayUnit":"T","progressCurrent":"JAHR {y} FORTSCHRITT","progressRange":"FORTSCHRITT {from} → {to}","progressDone":"JAHR {y} • ABGESCHLOSSEN","progressEvent":"FORTSCHRITT BIS {s}","allYearsHeading":"ALLE JAHRE • LIVE-COUNTDOWN","cycleHintIdle":"JAHR KLICKEN ODER WECHSEL STARTEN","cycleHintOn":"WECHSEL ALLE {s} SEK.","target":"00:00:00 • 01.01.{y}","happyNewYear":"FROHES NEUES JAHR {y} • COUNTDOWN ZU {next}","elapsedPast":"{d} TAGE SEIT 01.01.{y} VERGANGEN","elapsedEvent":"{d} TAGE VERGANGEN","invalidYear":"GÜLTIGES JAHR EINGEBEN (1 – 9999)","zenHint":"H drücken oder doppelt tippen","autoBtn":"NÄCHSTES","cycleBtn":"WECHSEL","customBtn":"ANPASSEN","yearPh":"Jahr","nextBadge":"NÄCHSTES","focusFull":"VOLL","focusYear":"NUR JAHR","focusTimer":"NUR ZEIT","focusClean":"KLAR","focusProg":"NUR %","focusCustom":"EIGEN","dirVert":"VERT.","dirHoriz":"HORIZ.","dirRev":"TAUSCH","drawerTitle":"NOIR STUDIO • ANPASSEN","resetBtn":"RESET","tabView":"ANSICHT","tabOrient":"RICHTUNG","tabStyle":"STIL","tabExtra":"MEHR","lblLang":"SPRACHE (43 SPRACHEN)","lblFeedbackSec":"FEEDBACK & FEHLER","fbBtn":"FEEDBACK","fbTitle":"FEEDBACK SENDEN • NOIRSUITE","fbTypeBug":"FEHLER","fbTypeFeature":"WUNSCH","fbTypeGeneral":"FEEDBACK","fbSend":"E-MAIL SENDEN","fbCopy":"E-MAIL KOPIEREN","fbCopied":"Kopiert: noirsuite@hotmail.com","yearsDockBtn":"JAHRE","hideYearsBtn":"AUSBL.","showYearsBtn":"JAHRE ANZEIGEN","togWakeLock":"Bildschirm wach halten","zenFallbackToast":"Zen-Vollbildmodus aktiviert"},"es":{"name":"Español","locale":"es-ES","rtl":false,"autoTag":"AUTO • TODOS LOS AÑOS","cycleTag":"CICLO AUTO • TODOS LOS AÑOS","customFutureTag":"PERS. • CUENTA ATRÁS","customPastTag":"PASADO • TRANSCURRIDO","customEventTag":"EVENTO PERSONALIZADO","leap":"BISIESTO","days":"DÍAS","hours":"HORAS","mins":"MIN","secs":"SEG","dayUnit":"d","progressCurrent":"PROGRESO DEL AÑO {y}","progressRange":"PROGRESO {from} → {to}","progressDone":"AÑO {y} • COMPLETADO","progressEvent":"PROGRESO HASTA {s}","allYearsHeading":"TODOS LOS AÑOS • EN VIVO","cycleHintIdle":"ELIGE UN AÑO O ACTIVA EL CICLO","cycleHintOn":"CAMBIO CADA {s}S","target":"00:00:00 • 01/01/{y}","happyNewYear":"¡FELIZ AÑO NUEVO {y}! • RUMBO A {next}","elapsedPast":"{d} DÍAS DESDE EL 01/01/{y}","elapsedEvent":"{d} DÍAS TRANSCURRIDOS","invalidYear":"INGRESA UN AÑO VÁLIDO (1 – 9999)","zenHint":"Pulsa H o toca dos veces","autoBtn":"PRÓXIMO","cycleBtn":"CICLO","customBtn":"AJUSTES","yearPh":"Año","nextBadge":"PRÓX.","focusFull":"COMPLETO","focusYear":"SOLO AÑO","focusTimer":"SOLO RELOJ","focusClean":"LIMPIO","focusProg":"SOLO %","focusCustom":"PERS.","dirVert":"VERT.","dirHoriz":"HORIZ.","dirRev":"INV.","drawerTitle":"NOIR STUDIO • AJUSTES","resetBtn":"REINICIAR","tabView":"VISTA","tabOrient":"ORIENT.","tabStyle":"ESTILO","tabExtra":"MÁS","lblLang":"IDIOMA (43 IDIOMAS)","lblFeedbackSec":"COMENTARIOS Y ERRORES","fbBtn":"ENVIAR","fbTitle":"COMENTARIOS • NOIRSUITE","fbTypeBug":"ERROR","fbTypeFeature":"IDEA","fbTypeGeneral":"OPINIÓN","fbSend":"ENVIAR CORREO","fbCopy":"COPIAR CORREO","fbCopied":"Copiado: noirsuite@hotmail.com","yearsDockBtn":"AÑOS","hideYearsBtn":"OCULT.","showYearsBtn":"MOSTRAR AÑOS","togWakeLock":"Mantener pantalla encendida","zenFallbackToast":"Modo pantalla completa Zen"},"pt":{"name":"Português","locale":"pt-BR","rtl":false,"autoTag":"AUTO • TODOS OS ANOS","cycleTag":"CICLO AUTO • TODOS OS ANOS","customFutureTag":"PERS. • CONTAGEM","customPastTag":"PASSADO • DECORRIDO","customEventTag":"EVENTO PERSONALIZADO","leap":"BISSEXTO","days":"DIAS","hours":"HORAS","mins":"MIN","secs":"SEG","dayUnit":"d","progressCurrent":"PROGRESSO DE {y}","progressRange":"PROGRESSO {from} → {to}","progressDone":"ANO {y} • CONCLUÍDO","progressEvent":"PROGRESSO ATÉ {s}","allYearsHeading":"TODOS OS ANOS • AO VIVO","cycleHintIdle":"CLIQUE EM UM ANO OU ATIVE O CICLO","cycleHintOn":"ALTERNANDO A CADA {s}S","target":"00:00:00 • 01/01/{y}","happyNewYear":"FELIZ ANO NOVO {y} • CONTANDO PARA {next}","elapsedPast":"{d} DIAS DESDE 01/01/{y}","elapsedEvent":"{d} DIAS DECORRIDOS","invalidYear":"INSIRA UM ANO VÁLIDO (1 – 9999)","zenHint":"Pressione H ou toque duas vezes","autoBtn":"PRÓXIMO","cycleBtn":"CICLO","customBtn":"AJUSTES","yearPh":"Ano","nextBadge":"PRÓX.","focusFull":"COMPLETO","focusYear":"SÓ ANO","focusTimer":"SÓ TEMPO","focusClean":"LIMPO","focusProg":"SÓ %","focusCustom":"PERS.","dirVert":"VERT.","dirHoriz":"HORIZ.","dirRev":"INV.","drawerTitle":"NOIR STUDIO • AJUSTES","resetBtn":"REDEFINIR","tabView":"EXIBIR","tabOrient":"ORIENT.","tabStyle":"ESTILO","tabExtra":"MAIS","lblLang":"IDIOMA (43 IDIOMAS)","lblFeedbackSec":"FEEDBACK E BUGS","fbBtn":"FEEDBACK","fbTitle":"ENVIAR FEEDBACK • NOIRSUITE","fbTypeBug":"BUG","fbTypeFeature":"IDEIA","fbTypeGeneral":"FEEDBACK","fbSend":"ENVIAR E-MAIL","fbCopy":"COPIAR E-MAIL","fbCopied":"Copiado: noirsuite@hotmail.com","yearsDockBtn":"ANOS","hideYearsBtn":"OCULT.","showYearsBtn":"MOSTRAR ANOS","togWakeLock":"Manter tela acesa","zenFallbackToast":"Modo tela cheia Zen ativado"},"it":{"name":"Italiano","locale":"it-IT","rtl":false,"autoTag":"AUTO • TUTTI GLI ANNI","cycleTag":"CICLO AUTO • TUTTI GLI ANNI","customFutureTag":"PERS. • CONTO ALLA ROVESCIA","customPastTag":"PASSATO • TRASCORSO","customEventTag":"EVENTO PERSONALIZZATO","leap":"BISESTILE","days":"GIORNI","hours":"ORE","mins":"MIN","secs":"SEC","dayUnit":"g","progressCurrent":"AVANZAMENTO {y}","progressRange":"AVANZAMENTO {from} → {to}","progressDone":"ANNO {y} • COMPLETATO","progressEvent":"AVANZAMENTO VERSO {s}","allYearsHeading":"TUTTI GLI ANNI • LIVE","cycleHintIdle":"CLICCA UN ANNO O ATTIVA CICLO","cycleHintOn":"CAMBIO OGNI {s}S","target":"00:00:00 • 01/01/{y}","happyNewYear":"BUON ANNO {y} • VERSO IL {next}","elapsedPast":"{d} GIORNI DAL 01/01/{y}","elapsedEvent":"{d} GIORNI TRASCORSI","invalidYear":"INSERISCI UN ANNO VALIDO (1 – 9999)","zenHint":"Premi H o tocca due volte","autoBtn":"PROSSIMO","cycleBtn":"CICLO","customBtn":"OPZIONI","yearPh":"Anno","nextBadge":"PROSS.","focusFull":"TUTTO","focusYear":"SOLO ANNO","focusTimer":"TIMER","focusClean":"PULITO","focusProg":"SOLO %","focusCustom":"PERS.","dirVert":"VERT.","dirHoriz":"ORIZZ.","dirRev":"INV.","drawerTitle":"NOIR STUDIO • OPZIONI","resetBtn":"RESET","tabView":"VISTA","tabOrient":"ORIENT.","tabStyle":"STILE","tabExtra":"ALTRO","lblLang":"LINGUA (43 LINGUE)","lblFeedbackSec":"FEEDBACK E SEGNALAZIONI","fbBtn":"FEEDBACK","fbTitle":"INVIA FEEDBACK • NOIRSUITE","fbTypeBug":"BUG","fbTypeFeature":"IDEA","fbTypeGeneral":"FEEDBACK","fbSend":"INVIA EMAIL","fbCopy":"COPIA EMAIL","fbCopied":"Copiato: noirsuite@hotmail.com","yearsDockBtn":"ANNI","hideYearsBtn":"NASCONDI","showYearsBtn":"MOSTRA ANNI","togWakeLock":"Mantieni schermo attivo","zenFallbackToast":"Modalità schermo intero Zen"},"ru":{"name":"Русский","locale":"ru-RU","rtl":false,"autoTag":"АВТО • ВСЕ ГОДЫ","cycleTag":"АВТОЦИКЛ • ВСЕ ГОДЫ","customFutureTag":"СВОЙ • ОТСЧЁТ","customPastTag":"ПРОШЛОЕ • ПРОШЛО","customEventTag":"СВОЁ СОБЫТИЕ","leap":"ВИСОКОСНЫЙ","days":"ДНЕЙ","hours":"ЧАСОВ","mins":"МИН","secs":"СЕК","dayUnit":"д","progressCurrent":"ПРОГРЕСС {y} ГОДА","progressRange":"ПРОГРЕСС {from} → {to}","progressDone":"{y} ГОД • ЗАВЕРШЁН","progressEvent":"ПРОГРЕСС ДО {s}","allYearsHeading":"ВСЕ ГОДЫ • В РЕАЛЬНОМ ВРЕМЕНИ","cycleHintIdle":"ВЫБЕРИТЕ ГОД ИЛИ ВКЛЮЧИТЕ ЦИКЛ","cycleHintOn":"СМЕНА КАЖДЫЕ {s} СЕК.","target":"00:00:00 • 01.01.{y}","happyNewYear":"С НОВЫМ ГОДОМ {y}! • ОТСЧЁТ ДО {next}","elapsedPast":"С 01.01.{y} ПРОШЛО {d} ДН.","elapsedEvent":"ПРОШЛО {d} ДН.","invalidYear":"ВВЕДИТЕ ГОД ОТ 1 ДО 9999","zenHint":"Нажмите H или дважды коснитесь","autoBtn":"СЛЕД. ГОД","cycleBtn":"ЦИКЛ","customBtn":"НАСТР.","yearPh":"Год","nextBadge":"СЛЕД.","focusFull":"ВСЁ","focusYear":"ТОЛЬКО ГОД","focusTimer":"ТАЙМЕР","focusClean":"ЧИСТО","focusProg":"ТОЛЬКО %","focusCustom":"СВОЙ","dirVert":"ВЕРТ.","dirHoriz":"ГОРИЗ.","dirRev":"ОБРАТ.","drawerTitle":"NOIR STUDIO • НАСТРОЙКИ","resetBtn":"СБРОС","tabView":"ВИД","tabOrient":"ОРИЕНТ.","tabStyle":"СТИЛЬ","tabExtra":"ЕЩЁ","lblLang":"ЯЗЫК (43 ЯЗЫКА)","lblFeedbackSec":"ОБРАТНАЯ СВЯЗЬ","fbBtn":"ОТЗЫВ","fbTitle":"ОБРАТНАЯ СВЯЗЬ • NOIRSUITE","fbTypeBug":"ОШИБКА","fbTypeFeature":"ИДЕЯ","fbTypeGeneral":"ОТЗЫВ","fbSend":"ОТПРАВИТЬ","fbCopy":"КОПИРОВАТЬ","fbCopied":"Скопировано: noirsuite@hotmail.com","yearsDockBtn":"ГОДЫ","hideYearsBtn":"СКРЫТЬ","showYearsBtn":"ПОКАЗАТЬ ГОДЫ","togWakeLock":"Не выключать экран","zenFallbackToast":"Включён полноэкранный режим Zen"},"ar":{"name":"العربية","locale":"ar-SA","rtl":true,"autoTag":"تلقائي • جميع السنوات","cycleTag":"تبديل تلقائي • جميع السنوات","customFutureTag":"مخصص • عد تنازلي","customPastTag":"ماضي • منقضي","customEventTag":"حدث مخصص","leap":"سنة كبيسة","days":"أيام","hours":"ساعات","mins":"دقائق","secs":"ثوانٍ","dayUnit":"ي","progressCurrent":"تقدم عام {y}","progressRange":"التقدم {from} ← {to}","progressDone":"عام {y} • مكتمل","progressEvent":"التقدم حتى {s}","allYearsHeading":"جميع السنوات • عد مباشر","cycleHintIdle":"اختر سنة أو فعّل التبديل التلقائي","cycleHintOn":"تبديل كل {s} ثوانٍ","target":"00:00:00 • 01/01/{y}","happyNewYear":"عام سعيد {y} • العد التنازلي نحو {next}","elapsedPast":"مضى {d} يوماً منذ 01/01/{y}","elapsedEvent":"مضى {d} يوماً منذ الحدث","invalidYear":"أدخل سنة صالحة (1 – 9999)","zenHint":"اضغط H أو انقر مرتين للإظهار","autoBtn":"القادم","cycleBtn":"تبديل","customBtn":"تخصيص","yearPh":"السنة","nextBadge":"التالي","focusFull":"كامل","focusYear":"السنة فقط","focusTimer":"المؤقت","focusClean":"مبسط","focusProg":"النسبة","focusCustom":"مخصص","dirVert":"عمودي","dirHoriz":"أفقي","dirRev":"عكس","drawerTitle":"NOIR STUDIO • التخصيص","resetBtn":"إعادة ضبط","tabView":"العرض","tabOrient":"الاتجاه","tabStyle":"المظهر","tabExtra":"المزيد","lblLang":"اللغة (43 لغة)","lblFeedbackSec":"الملاحظات والأخطاء","fbBtn":"ملاحظات","fbTitle":"إرسال ملاحظات • NOIRSUITE","fbTypeBug":"خطأ","fbTypeFeature":"اقتراح","fbTypeGeneral":"رأي","fbSend":"إرسال بريد","fbCopy":"نسخ البريد","fbCopied":"تم النسخ: noirsuite@hotmail.com","yearsDockBtn":"السنوات","hideYearsBtn":"إخفاء","showYearsBtn":"إظهار السنوات","togWakeLock":"إبقاء الشاشة مضاءة","zenFallbackToast":"تم تفعيل وضع ملء الشاشة Zen"},"he":{"name":"עברית","locale":"he-IL","rtl":true,"autoTag":"אוטומטי • כל השנים","cycleTag":"מחזור אוטומטי • כל השנים","customFutureTag":"מותאם • ספירה לאחור","customPastTag":"עבר • חלף","customEventTag":"אירוע מותאם","leap":"מעוברת","days":"ימים","hours":"שעות","mins":"דקות","secs":"שניות","dayUnit":"י'","progressCurrent":"התקדמות שנת {y}","progressRange":"התקדמות {from} ← {to}","progressDone":"שנת {y} • הושלמה","progressEvent":"התקדמות עד {s}","allYearsHeading":"כל השנים • בזמן אמת","cycleHintIdle":"בחר שנה או הפעל מחזור","cycleHintOn":"מתחלף כל {s} שניות","target":"00:00:00 • 01/01/{y}","happyNewYear":"שנה טובה {y} • סופרים ל-{next}","elapsedPast":"חלפו {d} ימים מ-01/01/{y}","elapsedEvent":"חלפו {d} ימים","invalidYear":"הזן שנה תקינה (1 – 9999)","zenHint":"לחץ H או הקש פעמיים","autoBtn":"הבאה","cycleBtn":"מחזור","customBtn":"התאמה","yearPh":"שנה","nextBadge":"הבאה","focusFull":"מלא","focusYear":"שנה בלבד","focusTimer":"שעון","focusClean":"נקי","focusProg":"% בלבד","focusCustom":"מותאם","dirVert":"אנכי","dirHoriz":"אופקי","dirRev":"הפוך","drawerTitle":"NOIR STUDIO • התאמה","resetBtn":"איפוס","tabView":"תצוגה","tabOrient":"כיוון","tabStyle":"עיצוב","tabExtra":"עוד","lblLang":"שפה (43 שפות)","lblFeedbackSec":"משוב ודיווח תקלות","fbBtn":"משוב","fbTitle":"שליחת משוב • NOIRSUITE","fbTypeBug":"באג","fbTypeFeature":"הצעה","fbTypeGeneral":"משוב","fbSend":"שלח מייל","fbCopy":"העתק מייל","fbCopied":"הועתק: noirsuite@hotmail.com","yearsDockBtn":"שנים","hideYearsBtn":"הסתר","showYearsBtn":"הצג שנים","togWakeLock":"השאר מסך דולק","zenFallbackToast":"מצב מסך מלא Zen הופעל"},"fa":{"name":"فارسی","locale":"fa-IR","rtl":true,"autoTag":"خودکار • همه سال‌ها","cycleTag":"چرخش خودکار • همه سال‌ها","customFutureTag":"دلخواه • شمارش معکوس","customPastTag":"گذشته • سپری‌شده","customEventTag":"رویداد دلخواه","leap":"کبیسه","days":"روز","hours":"ساعت","mins":"دقیقه","secs":"ثانیه","dayUnit":"ر","progressCurrent":"پیشرفت سال {y}","progressRange":"پیشرفت {from} ← {to}","progressDone":"سال {y} • تکمیل شد","progressEvent":"پیشرفت تا {s}","allYearsHeading":"همه سال‌ها • زنده","cycleHintIdle":"سالی را انتخاب کنید یا چرخش را بزنید","cycleHintOn":"تغییر هر {s} ثانیه","target":"00:00:00 • 01/01/{y}","happyNewYear":"سال نو {y} مبارک • شمارش تا {next}","elapsedPast":"{d} روز از 01/01/{y} گذشته","elapsedEvent":"{d} روز گذشته","invalidYear":"سال معتبر وارد کنید (1 – 9999)","zenHint":"کلید H یا دوبار لمس","autoBtn":"سال بعد","cycleBtn":"چرخش","customBtn":"سفارشی","yearPh":"سال","nextBadge":"بعدی","focusFull":"کامل","focusYear":"فقط سال","focusTimer":"شمارشگر","focusClean":"ساده","focusProg":"فقط ٪","focusCustom":"دلخواه","dirVert":"عمودی","dirHoriz":"افقی","dirRev":"معکوس","drawerTitle":"NOIR STUDIO • سفارشی‌سازی","resetBtn":"بازنشانی","tabView":"نمایش","tabOrient":"جهت","tabStyle":"ظاهر","tabExtra":"بیشتر","lblLang":"زبان (43 زبان)","lblFeedbackSec":"بازخورد و گزارش خطا","fbBtn":"بازخورد","fbTitle":"ارسال بازخورد • NOIRSUITE","fbTypeBug":"خطا","fbTypeFeature":"پیشنهاد","fbTypeGeneral":"نظر","fbSend":"ارسال ایمیل","fbCopy":"کپی ایمیل","fbCopied":"کپی شد: noirsuite@hotmail.com","yearsDockBtn":"سال‌ها","hideYearsBtn":"پنهان","showYearsBtn":"نمایش سال‌ها","togWakeLock":"روشن نگه‌داشتن صفحه","zenFallbackToast":"حالت تمام‌صفحه Zen فعال شد"},"ur":{"name":"اردو","locale":"ur-PK","rtl":true,"autoTag":"خودکار • تمام سال","cycleTag":"خودکار گردش • تمام سال","customFutureTag":"کسٹم • الٹی گنتی","customPastTag":"ماضی • گزر چکا","customEventTag":"کسٹم ایونٹ","leap":"لیپ سال","days":"دن","hours":"گھنٹے","mins":"منٹ","secs":"سیکنڈ","dayUnit":"دن","progressCurrent":"سال {y} کی پیش رفت","progressRange":"پیش رفت {from} ← {to}","progressDone":"سال {y} • مکمل","progressEvent":"{s} تک پیش رفت","allYearsHeading":"تمام سال • لائیو الٹی گنتی","cycleHintIdle":"کوئی سال منتخب کریں یا گردش آن کریں","cycleHintOn":"ہر {s} سیکنڈ میں تبدیلی","target":"00:00:00 • 01/01/{y}","happyNewYear":"نیا سال مبارک {y} • {next} کی طرف","elapsedPast":"01/01/{y} سے {d} دن گزرے","elapsedEvent":"{d} دن گزر چکے","invalidYear":"درست سال درج کریں (1 – 9999)","zenHint":"H دبائیں یا دو بار ٹیپ کریں","autoBtn":"اگلا سال","cycleBtn":"گردش","customBtn":"ترتیب","yearPh":"سال","nextBadge":"اگلا","focusFull":"مکمل","focusYear":"صرف سال","focusTimer":"ٹائمر","focusClean":"سادہ","focusProg":"صرف ٪","focusCustom":"کسٹم","dirVert":"عمودی","dirHoriz":"افقی","dirRev":"الٹ","drawerTitle":"NOIR STUDIO • ترتیبات","resetBtn":"ری سیٹ","tabView":"منظر","tabOrient":"سمت","tabStyle":"انداز","tabExtra":"مزید","lblLang":"زبان (43 زبانیں)","lblFeedbackSec":"تاثرات اور بگ رپورٹ","fbBtn":"تاثرات","fbTitle":"تاثرات بھیجیں • NOIRSUITE","fbTypeBug":"خرابی","fbTypeFeature":"تجویز","fbTypeGeneral":"رائے","fbSend":"ای میل بھیجیں","fbCopy":"ای میل کاپی","fbCopied":"کاپی ہو گیا: noirsuite@hotmail.com","yearsDockBtn":"سال","hideYearsBtn":"چھپائیں","showYearsBtn":"سال دکھائیں","togWakeLock":"اسکرین روشن رکھیں","zenFallbackToast":"زین فل اسکرین فعال ہو گئی"},"hi":{"name":"हिन्दी","locale":"hi-IN","rtl":false,"autoTag":"ऑटो • सभी वर्ष","cycleTag":"ऑटो-साइकिल • सभी वर्ष","customFutureTag":"कस्टम • उलटी गिनती","customPastTag":"अतीत • बीता समय","customEventTag":"कस्टम इवेंट","leap":"लीप वर्ष","days":"दिन","hours":"घंटे","mins":"मिनट","secs":"सेकंड","dayUnit":"दि","progressCurrent":"वर्ष {y} प्रगति","progressRange":"प्रगति {from} → {to}","progressDone":"वर्ष {y} • पूर्ण","progressEvent":"{s} तक प्रगति","allYearsHeading":"सभी वर्ष • लाइव काउंटडाउन","cycleHintIdle":"कोई वर्ष चुनें या साइकिल चालू करें","cycleHintOn":"हर {s} सेकंड में बदल रहा है","target":"00:00:00 • 01/01/{y}","happyNewYear":"नव वर्ष {y} की शुभकामनाएं • {next} की गिनती","elapsedPast":"01/01/{y} से {d} दिन बीते","elapsedEvent":"{d} दिन बीत चुके","invalidYear":"मान्य वर्ष दर्ज करें (1 – 9999)","zenHint":"H दबाएं या डबल टैप करें","autoBtn":"अगला वर्ष","cycleBtn":"साइकिल","customBtn":"कस्टम","yearPh":"वर्ष","nextBadge":"अगला","focusFull":"पूर्ण","focusYear":"केवल वर्ष","focusTimer":"टाइमर","focusClean":"साफ़","focusProg":"केवल %","focusCustom":"कस्टम","dirVert":"लंबवत","dirHoriz":"क्षैतिज","dirRev":"उलटा","drawerTitle":"NOIR STUDIO • कस्टमाइज़","resetBtn":"रीसेट","tabView":"दृश्य","tabOrient":"दिशा","tabStyle":"शैली","tabExtra":"अधिक","lblLang":"भाषा (43 भाषाएँ)","lblFeedbackSec":"प्रतिक्रिया और बग रिपोर्ट","fbBtn":"फ़ीडबैक","fbTitle":"प्रतिक्रिया भेजें • NOIRSUITE","fbTypeBug":"बग","fbTypeFeature":"सुझाव","fbTypeGeneral":"फ़ीडबैक","fbSend":"ईमेल भेजें","fbCopy":"ईमेल कॉपी","fbCopied":"कॉपी किया गया: noirsuite@hotmail.com","yearsDockBtn":"वर्ष बार","hideYearsBtn":"छिपाएँ","showYearsBtn":"वर्ष बार दिखाएँ","togWakeLock":"स्क्रीन चालू रखें (Wake Lock)","zenFallbackToast":"ज़ेन फुलस्क्रीन मोड चालू"},"bn":{"name":"বাংলা","locale":"bn-BD","rtl":false,"autoTag":"অটো • সব বছর","cycleTag":"অটো-সাইকেল • সব বছর","days":"দিন","hours":"ঘণ্টা","mins":"মিনিট","secs":"সেকেন্ড","dayUnit":"দি","progressCurrent":"{y} সালের অগ্রগতি","progressRange":"অগ্রগতি {from} → {to}","allYearsHeading":"সব বছর • লাইভ কাউন্টডাউন","leap":"অধিবর্ষ","autoBtn":"পরের বছর","cycleBtn":"সাইকেল","customBtn":"কাস্টম","yearPh":"বছর","nextBadge":"পরবর্তী","dirVert":"উল্লম্ব","dirHoriz":"অনুভূমিক","dirRev":"উল্টো","fbBtn":"ফিডব্যাক","fbTitle":"ফিডব্যাক পাঠান • NOIRSUITE","fbSend":"ইমেইল পাঠান","fbCopy":"ইমেইল কপি","yearsDockBtn":"বছর","hideYearsBtn":"লুকান","showYearsBtn":"বছর দেখান","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"th":{"name":"ไทย","locale":"th-TH","rtl":false,"autoTag":"อัตโนมัติ • ทุกปี","cycleTag":"สลับอัตโนมัติ • ทุกปี","customFutureTag":"กำหนดเอง • นับถอยหลัง","customPastTag":"อดีต • ผ่านมาแล้ว","customEventTag":"กิจกรรมกำหนดเอง","leap":"อธิกสุรทิน","days":"วัน","hours":"ชั่วโมง","mins":"นาที","secs":"วินาที","dayUnit":"ว","progressCurrent":"ความคืบหน้าปี {y}","progressRange":"ความคืบหน้า {from} → {to}","progressDone":"ปี {y} • เสร็จสิ้น","progressEvent":"ความคืบหน้าสู่ {s}","allYearsHeading":"ทุกปี • นับถอยหลังสด","cycleHintIdle":"คลิกปีใดก็ได้หรือเปิดโหมดสลับ","cycleHintOn":"สลับอัตโนมัติทุก {s} วินาที","target":"00:00:00 • 01/01/{y}","happyNewYear":"สวัสดีปีใหม่ {y} • นับถอยหลังสู่ {next}","autoBtn":"ปีหน้า","cycleBtn":"สลับปี","customBtn":"ปรับแต่ง","yearPh":"ปี","nextBadge":"ปีหน้า","focusFull":"ทั้งหมด","focusYear":"เฉพาะปี","focusTimer":"เฉพาะเวลา","focusClean":"เรียบง่าย","focusProg":"เฉพาะ %","focusCustom":"กำหนดเอง","dirVert":"แนวตั้ง","dirHoriz":"แนวนอน","dirRev":"สลับด้าน","drawerTitle":"NOIR STUDIO • ปรับแต่ง","resetBtn":"รีเซ็ต","tabView":"แสดงผล","tabOrient":"ตั้ง/นอน","tabStyle":"สไตล์","tabExtra":"เพิ่มเติม","lblLang":"ภาษา (43 ภาษา)","lblFeedbackSec":"ข้อเสนอแนะและแจ้งปัญหา","fbBtn":"แจ้งปัญหา","fbTitle":"ส่งข้อเสนอแนะ • NOIRSUITE","fbTypeBug":"แจ้งบั๊ก","fbTypeFeature":"แนะนำ","fbTypeGeneral":"ทั่วไป","fbSend":"ส่งอีเมล","fbCopy":"คัดลอกอีเมล","fbCopied":"คัดลอกแล้ว: noirsuite@hotmail.com","yearsDockBtn":"แถบปี","hideYearsBtn":"ซ่อน","showYearsBtn":"แสดงแถบปี","togWakeLock":"เปิดหน้าจอค้างไว้ (Wake Lock)","zenFallbackToast":"เปิดโหมดเต็มหน้าจอ Zen แล้ว"},"id":{"name":"Bahasa Indonesia","locale":"id-ID","rtl":false,"autoTag":"OTOMATIS • SEMUA TAHUN","cycleTag":"PUTAR OTOMATIS • SEMUA TAHUN","customFutureTag":"KUSTOM • HITUNG MUNDUR","customPastTag":"LAMPAU • BERLALU","customEventTag":"ACARA KUSTOM","leap":"KABISAT","days":"HARI","hours":"JAM","mins":"MENIT","secs":"DETIK","dayUnit":"h","progressCurrent":"PROGRES TAHUN {y}","progressRange":"PROGRES {from} → {to}","progressDone":"TAHUN {y} • SELESAI","allYearsHeading":"SEMUA TAHUN • LANGSUNG","autoBtn":"THN DEPAN","cycleBtn":"PUTAR","customBtn":"ATUR","yearPh":"Tahun","nextBadge":"BERIKUTNYA","focusFull":"PENUH","focusYear":"TAHUN","focusTimer":"WAKTU","focusClean":"BERSIH","focusProg":"% SAJA","dirVert":"VERT.","dirHoriz":"HORIZ.","dirRev":"BALIK","tabView":"TAMPILAN","tabOrient":"ARAH","tabStyle":"GAYA","tabExtra":"LAINNYA","lblLang":"BAHASA (43 BAHASA)","lblFeedbackSec":"MASUKAN & LAPOR BUG","fbBtn":"MASUKAN","fbTitle":"KIRIM MASUKAN • NOIRSUITE","fbSend":"KIRIM EMAIL","fbCopy":"SALIN EMAIL","yearsDockBtn":"TAHUN","hideYearsBtn":"SEMB.","showYearsBtn":"TAMPILKAN TAHUN","togWakeLock":"Tetap Nyalakan Layar","zenFallbackToast":"Mode layar penuh Zen aktif"},"ms":{"name":"Bahasa Melayu","locale":"ms-MY","rtl":false,"autoTag":"AUTO • SEMUA TAHUN","cycleTag":"KITAR AUTO • SEMUA TAHUN","leap":"LOMPAT","days":"HARI","hours":"JAM","mins":"MINIT","secs":"SAAT","dayUnit":"h","progressCurrent":"KEMAJUAN TAHUN {y}","progressRange":"KEMAJUAN {from} → {to}","allYearsHeading":"SEMUA TAHUN • LANGSUNG","autoBtn":"THN DEPAN","cycleBtn":"KITAR","customBtn":"SUAI","yearPh":"Tahun","nextBadge":"DEPAN","dirVert":"MENEGAK","dirHoriz":"MELINTANG","dirRev":"TERBALIK","fbBtn":"MAKLUM BALAS","fbTitle":"HANTAR MAKLUM BALAS • NOIRSUITE","fbSend":"HANTAR E-MEL","fbCopy":"SALIN E-MEL","yearsDockBtn":"TAHUN","hideYearsBtn":"SOROK","showYearsBtn":"PAPAR TAHUN","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"fil":{"name":"Filipino","locale":"fil-PH","rtl":false,"autoTag":"AUTO • LAHAT NG TAON","cycleTag":"AUTO-IKOT • LAHAT NG TAON","leap":"LEAP YEAR","days":"ARAW","hours":"ORAS","mins":"MINUTO","secs":"SEGUNDO","dayUnit":"a","progressCurrent":"PROGRESO NG {y}","progressRange":"PROGRESO {from} → {to}","allYearsHeading":"LAHAT NG TAON • LIVE","autoBtn":"SUSUNOD","cycleBtn":"IKOT","customBtn":"AYOS","yearPh":"Taon","nextBadge":"SUSUNOD","dirVert":"PATAYO","dirHoriz":"PAHALANG","dirRev":"BALIGTAD","fbBtn":"FEEDBACK","fbTitle":"MAGPADALA NG FEEDBACK • NOIRSUITE","fbSend":"IPADALA","fbCopy":"KOPYAHIN","yearsDockBtn":"TAON","hideYearsBtn":"ITAGO","showYearsBtn":"IPAKITA ANG TAON","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"tr":{"name":"Türkçe","locale":"tr-TR","rtl":false,"autoTag":"OTO • TÜM YILLAR","cycleTag":"OTO DÖNGÜ • TÜM YILLAR","leap":"ARTIK YIL","days":"GÜN","hours":"SAAT","mins":"DAKİKA","secs":"SANİYE","dayUnit":"g","progressCurrent":"{y} YILI İLERLEMESİ","progressRange":"İLERLEME {from} → {to}","allYearsHeading":"TÜM YILLAR • CANLI GERİ SAYIM","autoBtn":"GELECEK","cycleBtn":"DÖNGÜ","customBtn":"ÖZELLEŞTİR","yearPh":"Yıl","nextBadge":"SONRAKİ","dirVert":"DİKEY","dirHoriz":"YATAY","dirRev":"TERS","tabView":"GÖRÜNÜM","tabOrient":"YÖN","tabStyle":"STİL","tabExtra":"DİĞER","lblLang":"DİL (43 DİL)","lblFeedbackSec":"GERİ BİLDİRİM","fbBtn":"BİLDİR","fbTitle":"GERİ BİLDİRİM • NOIRSUITE","fbSend":"E-POSTA GÖNDER","fbCopy":"KOPYALA","yearsDockBtn":"YILLAR","hideYearsBtn":"GİZLE","showYearsBtn":"YILLARI GÖSTER","togWakeLock":"Ekranı Açık Tut","zenFallbackToast":"Zen tam ekran modu açıldı"},"pl":{"name":"Polski","locale":"pl-PL","rtl":false,"autoTag":"AUTO • WSZYSTKIE LATA","cycleTag":"AUTO-CYKL • WSZYSTKIE LATA","leap":"PRZESTĘPNY","days":"DNI","hours":"GODZ","mins":"MIN","secs":"SEK","dayUnit":"d","progressCurrent":"POSTĘP ROKU {y}","progressRange":"POSTĘP {from} → {to}","allYearsHeading":"WSZYSTKIE LATA • NA ŻYWO","autoBtn":"NASTĘPNY","cycleBtn":"CYKL","customBtn":"USTAW.","yearPh":"Rok","nextBadge":"NAST.","dirVert":"PION","dirHoriz":"POZIOM","dirRev":"ODWRÓĆ","fbBtn":"OPINIA","fbTitle":"WYŚLIJ OPINIĘ • NOIRSUITE","fbSend":"WYŚLIJ EMAIL","fbCopy":"KOPIUJ EMAIL","yearsDockBtn":"LATA","hideYearsBtn":"UKRYJ","showYearsBtn":"POKAŻ LATA","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"nl":{"name":"Nederlands","locale":"nl-NL","rtl":false,"autoTag":"AUTO • ALLE JAREN","cycleTag":"AUTO-CYCLUS • ALLE JAREN","leap":"SCHRIKKELJAAR","days":"DAGEN","hours":"UUR","mins":"MIN","secs":"SEC","dayUnit":"d","progressCurrent":"VOORTGANG {y}","progressRange":"VOORTGANG {from} → {to}","allYearsHeading":"ALLE JAREN • LIVE","autoBtn":"VOLGEND","cycleBtn":"CYCLUS","customBtn":"AANPASSEN","yearPh":"Jaar","nextBadge":"VOLG.","dirVert":"VERT.","dirHoriz":"HORIZ.","dirRev":"OMKEREN","fbBtn":"FEEDBACK","fbTitle":"FEEDBACK STUREN • NOIRSUITE","fbSend":"MAIL STUREN","fbCopy":"KOPIEER MAIL","yearsDockBtn":"JAREN","hideYearsBtn":"VERBERG","showYearsBtn":"TOON JAREN","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"sv":{"name":"Svenska","locale":"sv-SE","rtl":false,"autoTag":"AUTO • ALLA ÅR","cycleTag":"AUTO-CYKEL • ALLA ÅR","leap":"SKOTTÅR","days":"DAGAR","hours":"TIM","mins":"MIN","secs":"SEK","dayUnit":"d","progressCurrent":"ÅR {y} FRAMSTEG","progressRange":"FRAMSTEG {from} → {to}","allYearsHeading":"ALLA ÅR • DIREKT","autoBtn":"NÄSTA ÅR","cycleBtn":"CYKEL","customBtn":"ANPASSA","yearPh":"År","nextBadge":"NÄSTA","dirVert":"VERT.","dirHoriz":"HORIS.","dirRev":"VÄND","fbBtn":"FEEDBACK","fbTitle":"SKICKA FEEDBACK • NOIRSUITE","fbSend":"SKICKA MEJL","fbCopy":"KOPIERA","yearsDockBtn":"ÅR","hideYearsBtn":"DÖLJ","showYearsBtn":"VISA ÅR","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"no":{"name":"Norsk","locale":"nb-NO","rtl":false,"autoTag":"AUTO • ALLE ÅR","cycleTag":"AUTO-SYKLUS • ALLE ÅR","leap":"SKUDDÅR","days":"DAGER","hours":"TIMER","mins":"MIN","secs":"SEK","dayUnit":"d","progressCurrent":"FREMDRIFT {y}","progressRange":"FREMDRIFT {from} → {to}","allYearsHeading":"ALLE ÅR • DIREKTE","autoBtn":"NESTE ÅR","cycleBtn":"SYKLUS","customBtn":"TILPASS","yearPh":"År","nextBadge":"NESTE","dirVert":"VERT.","dirHoriz":"HORIS.","dirRev":"SNU","fbBtn":"TILBAKEM.","fbTitle":"SEND TILBAKEMELDING • NOIRSUITE","fbSend":"SEND E-POST","fbCopy":"KOPIER","yearsDockBtn":"ÅR","hideYearsBtn":"SKJUL","showYearsBtn":"VIS ÅR","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"da":{"name":"Dansk","locale":"da-DK","rtl":false,"autoTag":"AUTO • ALLE ÅR","cycleTag":"AUTO-CYKLUS • ALLE ÅR","leap":"SKUDÅR","days":"DAGE","hours":"TIMER","mins":"MIN","secs":"SEK","dayUnit":"d","progressCurrent":"FREMSKRIDT {y}","progressRange":"FREMSKRIDT {from} → {to}","allYearsHeading":"ALLE ÅR • LIVE","autoBtn":"NÆSTE ÅR","cycleBtn":"CYKLUS","customBtn":"TILPAS","yearPh":"År","nextBadge":"NÆSTE","dirVert":"LODRET","dirHoriz":"VANDRET","dirRev":"VEND","fbBtn":"FEEDBACK","fbTitle":"SEND FEEDBACK • NOIRSUITE","fbSend":"SEND MAIL","fbCopy":"KOPIÉR","yearsDockBtn":"ÅR","hideYearsBtn":"SKJUL","showYearsBtn":"VIS ÅR","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"fi":{"name":"Suomi","locale":"fi-FI","rtl":false,"autoTag":"AUTO • KAIKKI VUODET","cycleTag":"AUTOMAATTIKIERTO • KAIKKI VUODET","leap":"KARKAUSVUOSI","days":"PÄIVÄÄ","hours":"TUNTIA","mins":"MIN","secs":"SEK","dayUnit":"pv","progressCurrent":"VUODEN {y} EDISTYMINEN","progressRange":"EDISTYMINEN {from} → {to}","allYearsHeading":"KAIKKI VUODET • LIVE","autoBtn":"SEURAAVA","cycleBtn":"KIERTO","customBtn":"MUOKKAA","yearPh":"Vuosi","nextBadge":"SEUR.","dirVert":"PYSTY","dirHoriz":"VAAKA","dirRev":"KÄÄNNÄ","fbBtn":"PALAUTE","fbTitle":"LÄHETÄ PALAUTETTA • NOIRSUITE","fbSend":"LÄHETÄ SÄHKÖPOSTI","fbCopy":"KOPIOI","yearsDockBtn":"VUODET","hideYearsBtn":"PIILOTA","showYearsBtn":"NÄYTÄ VUODET","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"cs":{"name":"Čeština","locale":"cs-CZ","rtl":false,"autoTag":"AUTO • VŠECHNY ROKY","cycleTag":"AUTO-CYKLUS • VŠECHNY ROKY","leap":"PŘESTUPNÝ","days":"DNÍ","hours":"HOD","mins":"MIN","secs":"SEK","dayUnit":"d","progressCurrent":"PRŮBĚH ROKU {y}","progressRange":"PRŮBĚH {from} → {to}","allYearsHeading":"VŠECHNY ROKY • ŽIVĚ","autoBtn":"DALŠÍ ROK","cycleBtn":"CYKLUS","customBtn":"UPRAVIT","yearPh":"Rok","nextBadge":"DALŠÍ","dirVert":"SVISLE","dirHoriz":"VODOR.","dirRev":"OBRÁTIT","fbBtn":"ZPĚTNÁ V.","fbTitle":"ODESLAT ZPĚTNOU VAZBU • NOIRSUITE","fbSend":"ODESLAT E-MAIL","fbCopy":"KOPÍROVAŤ","yearsDockBtn":"ROKY","hideYearsBtn":"SKRÝT","showYearsBtn":"ZOBRAZIT ROKY","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"hu":{"name":"Magyar","locale":"hu-HU","rtl":false,"autoTag":"AUTO • MINDEN ÉV","cycleTag":"AUTO-CIKLUS • MINDEN ÉV","leap":"SZÖKŐÉV","days":"NAP","hours":"ÓRA","mins":"PERC","secs":"MP","dayUnit":"n","progressCurrent":"{y}. ÉV HALADÁSA","progressRange":"HALADÁS {from} → {to}","allYearsHeading":"MINDEN ÉV • ÉLŐ VISSZASZÁMLÁLÁS","autoBtn":"KÖV. ÉV","cycleBtn":"CIKLUS","customBtn":"TESTRESZ.","yearPh":"Év","nextBadge":"KÖV.","dirVert":"FÜGG.","dirHoriz":"VÍZSZ.","dirRev":"FORD.","fbBtn":"VISSZAJ.","fbTitle":"VISSZAJELZÉS • NOIRSUITE","fbSend":"E-MAIL KÜLDÉSE","fbCopy":"MÁSOLÁS","yearsDockBtn":"ÉVEK","hideYearsBtn":"REJTÉS","showYearsBtn":"ÉVEK MEGJELENÍTÉSE","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"ro":{"name":"Română","locale":"ro-RO","rtl":false,"autoTag":"AUTO • TOȚI ANII","cycleTag":"CICLU AUTO • TOȚI ANII","leap":"AN BISECT","days":"ZILE","hours":"ORE","mins":"MIN","secs":"SEC","dayUnit":"z","progressCurrent":"PROGRES ANUL {y}","progressRange":"PROGRES {from} → {to}","allYearsHeading":"TOȚI ANII • LIVE","autoBtn":"AN VIITOR","cycleBtn":"CICLU","customBtn":"SETĂRI","yearPh":"An","nextBadge":"URM.","dirVert":"VERT.","dirHoriz":"ORIZ.","dirRev":"INV.","fbBtn":"FEEDBACK","fbTitle":"TRIMITE FEEDBACK • NOIRSUITE","fbSend":"TRIMITE EMAIL","fbCopy":"COPIAZĂ","yearsDockBtn":"ANI","hideYearsBtn":"ASCUNDE","showYearsBtn":"ARATĂ ANII","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"el":{"name":"Ελληνικά","locale":"el-GR","rtl":false,"autoTag":"ΑΥΤΟΜΑΤΟ • ΟΛΑ ΤΑ ΕΤΗ","cycleTag":"ΑΥΤΟΜΑΤΟΣ ΚΥΚΛΟΣ • ΟΛΑ ΤΑ ΕΤΗ","leap":"ΔΙΣΕΚΤΟ","days":"ΗΜΕΡΕΣ","hours":"ΩΡΕΣ","mins":"ΛΕΠΤΑ","secs":"ΔΕΥΤ","dayUnit":"η","progressCurrent":"ΠΡΟΟΔΟΣ ΕΤΟΥΣ {y}","progressRange":"ΠΡΟΟΔΟΣ {from} → {to}","allYearsHeading":"ΟΛΑ ΤΑ ΕΤΗ • ΖΩΝΤΑΝΑ","autoBtn":"ΕΠΟΜΕΝΟ","cycleBtn":"ΚΥΚΛΟΣ","customBtn":"ΡΥΘΜΙΣΗ","yearPh":"Έτος","nextBadge":"ΕΠΟΜ.","dirVert":"ΚΑΘΕΤΟ","dirHoriz":"ΟΡΙΖ.","dirRev":"ΑΝΤΙΣΤΡ.","fbBtn":"ΣΧΟΛΙΑ","fbTitle":"ΑΠΟΣΤΟΛΗ ΣΧΟΛΙΩΝ • NOIRSUITE","fbSend":"ΑΠΟΣΤΟΛΗ EMAIL","fbCopy":"ΑΝΤΙΓΡΑΦΗ","yearsDockBtn":"ΕΤΗ","hideYearsBtn":"ΑΠΟΚΡ.","showYearsBtn":"ΕΜΦΑΝΙΣΗ ΕΤΩΝ","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"uk":{"name":"Українська","locale":"uk-UA","rtl":false,"autoTag":"АВТО • УСІ РОКИ","cycleTag":"АВТОЦИКЛ • УСІ РОКИ","leap":"ВИСОКОСНИЙ","days":"ДНІВ","hours":"ГОД","mins":"ХВ","secs":"СЕК","dayUnit":"д","progressCurrent":"ПРОГРЕС {y} РОКУ","progressRange":"ПРОГРЕС {from} → {to}","allYearsHeading":"УСІ РОКИ • НАЖИВО","autoBtn":"НАСТ. РІК","cycleBtn":"ЦИКЛ","customBtn":"НАЛАШТ.","yearPh":"Рік","nextBadge":"НАСТ.","dirVert":"ВЕРТ.","dirHoriz":"ГОРИЗ.","dirRev":"ЗВОРОТ.","fbBtn":"ВІДГУК","fbTitle":"НАДІСЛАТИ ВІДГУК • NOIRSUITE","fbSend":"НАДІСЛАТИ","fbCopy":"КОПІЮВАТИ","yearsDockBtn":"РОКИ","hideYearsBtn":"СХОВАТИ","showYearsBtn":"ПОКАЗАТИ РОКИ","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"km":{"name":"ភាសាខ្មែរ","locale":"km-KH","rtl":false,"autoTag":"ស្វ័យប្រវត្តិ • គ្រប់ឆ្នាំ","cycleTag":"ប្តូរស្វ័យប្រវត្តិ • គ្រប់ឆ្នាំ","leap":"ឆ្នាំបង្គ្រប់","days":"ថ្ងៃ","hours":"ម៉ោង","mins":"នាទី","secs":"វិនាទី","dayUnit":"ថ្ងៃ","progressCurrent":"វឌ្ឍនភាពឆ្នាំ {y}","progressRange":"វឌ្ឍនភាព {from} → {to}","allYearsHeading":"គ្រប់ឆ្នាំ • រាប់ថយក្រោយផ្ទាល់","autoBtn":"ឆ្នាំក្រោយ","cycleBtn":"ប្តូរឆ្នាំ","customBtn":"កំណត់","yearPh":"ឆ្នាំ","nextBadge":"ក្រោយ","dirVert":"បញ្ឈរ","dirHoriz":"ផ្តេក","dirRev":"បញ្ច្រាស","fbBtn":"មតិកែលម្អ","fbTitle":"ផ្ញើមតិកែលម្អ • NOIRSUITE","fbSend":"ផ្ញើអ៊ីមែល","fbCopy":"ចម្លងអ៊ីមែល","yearsDockBtn":"ឆ្នាំ","hideYearsBtn":"លាក់","showYearsBtn":"បង្ហាញឆ្នាំ","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"lo":{"name":"ລາວ","locale":"lo-LA","rtl":false,"autoTag":"ອັດຕະໂນມັດ • ທຸກປີ","cycleTag":"ປ່ຽນອັດຕະໂນມັດ • ທຸກປີ","leap":"ປີອະທິກະສຸລະທິນ","days":"ມື້","hours":"ຊົ່ວໂມງ","mins":"ນາທີ","secs":"ວິນາທີ","dayUnit":"ມື້","progressCurrent":"ຄວາມຄືບໜ້າປີ {y}","progressRange":"ຄວາມຄືບໜ້າ {from} → {to}","allYearsHeading":"ທຸກປີ • ນັບຖອຍຫຼັງສົດ","autoBtn":"ປີໜ້າ","cycleBtn":"ປ່ຽນປີ","customBtn":"ປັບແຕ່ງ","yearPh":"ປີ","nextBadge":"ປີໜ້າ","dirVert":"ແນວຕັ້ງ","dirHoriz":"ແນວນອນ","dirRev":"ປີ້ນ","fbBtn":"ຄຳເຫັນ","fbTitle":"ສົ່ງຄຳເຫັນ • NOIRSUITE","fbSend":"ສົ່ງອີເມວ","fbCopy":"ສຳເນົາອີເມວ","yearsDockBtn":"ປີ","hideYearsBtn":"ເຊື່ອງ","showYearsBtn":"ສະແດງປີ","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"ca":{"name":"Català","locale":"ca-ES","rtl":false,"autoTag":"AUTO • TOTS ELS ANYS","cycleTag":"CICLE AUTO • TOTS ELS ANYS","leap":"DE TRASPÀS","days":"DIES","hours":"HORES","mins":"MIN","secs":"SEG","dayUnit":"d","progressCurrent":"PROGRÉS DE {y}","progressRange":"PROGRÉS {from} → {to}","allYearsHeading":"TOTS ELS ANYS • EN DIRECTE","autoBtn":"ANY SEG.","cycleBtn":"CICLE","customBtn":"AJUSTOS","yearPh":"Any","nextBadge":"SEG.","dirVert":"VERT.","dirHoriz":"HORITZ.","dirRev":"INV.","fbBtn":"OPINIÓ","fbTitle":"ENVIAR OPINIÓ • NOIRSUITE","fbSend":"ENVIAR CORREU","fbCopy":"COPIAR","yearsDockBtn":"ANYS","hideYearsBtn":"AMAGA","showYearsBtn":"MOSTRA ANYS","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"sk":{"name":"Slovenčina","locale":"sk-SK","rtl":false,"autoTag":"AUTO • VŠETKY ROKY","cycleTag":"AUTO-CYKLUS • VŠETKY ROKY","leap":"PRIESTUPNÝ","days":"DNÍ","hours":"HOD","mins":"MIN","secs":"SEK","dayUnit":"d","progressCurrent":"PRIEBEH ROKA {y}","progressRange":"PRIEBEH {from} → {to}","allYearsHeading":"VŠETKY ROKY • NAŽIVO","autoBtn":"ĎALŠÍ ROK","cycleBtn":"CYKLUS","customBtn":"UPRAVIŤ","yearPh":"Rok","nextBadge":"ĎALŠÍ","dirVert":"ZVISLE","dirHoriz":"VODOR.","dirRev":"OBRÁTIŤ","fbBtn":"SPÄTNÁ V.","fbTitle":"ODOSLAŤ SPÄTNÚ VÄZBU • NOIRSUITE","fbSend":"ODOSLAŤ E-MAIL","fbCopy":"KOPÍROVAŤ","yearsDockBtn":"ROKY","hideYearsBtn":"SKRYŤ","showYearsBtn":"ZOBRAZIŤ ROKY","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"hr":{"name":"Hrvatski","locale":"hr-HR","rtl":false,"autoTag":"AUTO • SVE GODINE","cycleTag":"AUTO-CIKLUS • SVE GODINE","leap":"PRIJESTUPNA","days":"DANA","hours":"SATI","mins":"MIN","secs":"SEK","dayUnit":"d","progressCurrent":"NAPREDAK {y}.","progressRange":"NAPREDAK {from} → {to}","allYearsHeading":"SVE GODINE • UŽIVO","autoBtn":"SLJEDEĆA","cycleBtn":"CIKLUS","customBtn":"PRILAGODI","yearPh":"Godina","nextBadge":"SLJED.","dirVert":"OKOMITO","dirHoriz":"VODOR.","dirRev":"OKRENI","fbBtn":"POVRATNA","fbTitle":"POŠALJI POVRATNU • NOIRSUITE","fbSend":"POŠALJI EMAIL","fbCopy":"KOPIRAJ","yearsDockBtn":"GODINE","hideYearsBtn":"SAKRIJ","showYearsBtn":"PRIKAŽI GODINE","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"bg":{"name":"Български","locale":"bg-BG","rtl":false,"autoTag":"АВТО • ВСИЧКИ ГОДИНИ","cycleTag":"АВТОЦИКЪЛ • ВСИЧКИ ГОДИНИ","leap":"ВИСОКОСНА","days":"ДНИ","hours":"ЧАСА","mins":"МИН","secs":"СЕК","dayUnit":"д","progressCurrent":"НАПРЕДЪК {y}","progressRange":"НАПРЕДЪК {from} → {to}","allYearsHeading":"ВСИЧКИ ГОДИНИ • НА ЖИВО","autoBtn":"СЛЕДВАЩА","cycleBtn":"ЦИКЪЛ","customBtn":"НАСТР.","yearPh":"Година","nextBadge":"СЛЕДВ.","dirVert":"ВЕРТ.","dirHoriz":"ХОРИЗ.","dirRev":"ОБЪРНИ","fbBtn":"ОТЗИВ","fbTitle":"ИЗПРАТИ ОТЗИВ • NOIRSUITE","fbSend":"ИЗПРАТИ ИМЕЙЛ","fbCopy":"КОПИРАЙ","yearsDockBtn":"ГОДИНИ","hideYearsBtn":"СКРИЙ","showYearsBtn":"ПОКАЖИ ГОДИНИ","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"sr":{"name":"Српски","locale":"sr-RS","rtl":false,"autoTag":"АУТО • СВЕ ГОДИНЕ","cycleTag":"АУТО-ЦИКЛУС • СВЕ ГОДИНЕ","leap":"ПРЕСТУПНА","days":"ДАНА","hours":"САТИ","mins":"МИН","secs":"СЕК","dayUnit":"д","progressCurrent":"НАПРЕДАК {y}.","progressRange":"НАПРЕДАК {from} → {to}","allYearsHeading":"СВЕ ГОДИНЕ • УЖИВО","autoBtn":"СЛЕДЕЋА","cycleBtn":"ЦИКЛУС","customBtn":"ПОДЕСИ","yearPh":"Година","nextBadge":"СЛЕД.","dirVert":"ВЕРТ.","dirHoriz":"ХОРИЗ.","dirRev":"ОБРНИ","fbBtn":"ПОРУКА","fbTitle":"ПОШАЉИ ПОРУКУ • NOIRSUITE","fbSend":"ПОШАЉИ МЕЈЛ","fbCopy":"КОПИРАЈ","yearsDockBtn":"ГОДИНЕ","hideYearsBtn":"САКРИЈ","showYearsBtn":"ПРИКАЖИ ГОДИНЕ","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"sw":{"name":"Kiswahili","locale":"sw-KE","rtl":false,"autoTag":"OTOMATIKI • MIAKA YOTE","cycleTag":"MZUNGUKO • MIAKA YOTE","leap":"MWAKA MREFU","days":"SIKU","hours":"SAA","mins":"DAKIKA","secs":"SEKUNDE","dayUnit":"s","progressCurrent":"MAENDELEO {y}","progressRange":"MAENDELEO {from} → {to}","allYearsHeading":"MIAKA YOTE • MOJA KWA MOJA","autoBtn":"UJAO","cycleBtn":"ZUNGUKA","customBtn":"REKEBISHA","yearPh":"Mwaka","nextBadge":"UJAO","dirVert":"WIMA","dirHoriz":"MLALO","dirRev":"GEUZA","fbBtn":"MAONI","fbTitle":"TUMA MAONI • NOIRSUITE","fbSend":"TUMA BARUAPEPE","fbCopy":"NAKILI","yearsDockBtn":"MIAKA","hideYearsBtn":"FICHA","showYearsBtn":"ONYESHA MIAKA","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"},"ta":{"name":"தமிழ்","locale":"ta-IN","rtl":false,"autoTag":"தானியங்கி • அனைத்து ஆண்டுகள்","cycleTag":"சுழற்சி • அனைத்து ஆண்டுகள்","leap":"லீப் ஆண்டு","days":"நாட்கள்","hours":"மணி","mins":"நிமிடம்","secs":"வினாடி","dayUnit":"நா","progressCurrent":"{y} முன்னேற்றம்","progressRange":"முன்னேற்றம் {from} → {to}","allYearsHeading":"அனைத்து ஆண்டுகள் • நேரலை","autoBtn":"அடுத்தது","cycleBtn":"சுழற்சி","customBtn":"அமைப்பு","yearPh":"ஆண்டு","nextBadge":"அடுத்த","dirVert":"செங்குத்து","dirHoriz":"கிடைமட்டம்","dirRev":"தலைகீழ்","fbBtn":"கருத்து","fbTitle":"கருத்து அனுப்ப • NOIRSUITE","fbSend":"மின்னஞ்சல்","fbCopy":"நகலெடு","yearsDockBtn":"ஆண்டுகள்","hideYearsBtn":"மறை","showYearsBtn":"ஆண்டுகளைக் காட்டு","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen"}};
+      const LANG_PACKS = {"vi":{"name":"Tiếng Việt","locale":"vi-VN","rtl":false,"autoTag":"TỰ ĐỘNG • ĐẾM NGƯỢC MỌI NĂM","cycleTag":"TỰ CHẠY • LUÂN PHIÊN CÁC NĂM","customFutureTag":"TÙY CHỌN • ĐẾM NGƯỢC","customPastTag":"MỐC QUÁ KHỨ • ĐÃ QUA","customEventTag":"SỰ KIỆN TÙY CHỈNH","leap":"NĂM NHUẬN","days":"NGÀY","hours":"GIỜ","mins":"PHÚT","secs":"GIÂY","dayUnit":"n","progressCurrent":"TIẾN ĐỘ NĂM {y}","progressRange":"TIẾN ĐỘ {from} → {to}","progressDone":"NĂM {y} • ĐÃ HOÀN THÀNH","progressEvent":"TIẾN ĐỘ TỚI {s}","allYearsHeading":"TẤT CẢ CÁC NĂM • ĐANG TỰ CHẠY","cycleHintIdle":"BẤM VÀO NĂM BẤT KỲ HOẶC BẬT TỰ CHẠY","cycleHintOn":"ĐANG TỰ CHUYỂN MỖI {s} GIÂY","target":"00:00:00 • 01/01/{y}","happyNewYear":"CHÚC MỪNG NĂM MỚI {y} • ĐANG TỰ ĐẾM NGƯỢC TỚI {next}","elapsedPast":"ĐÃ QUA NGÀY 01/01/{y} ĐƯỢC {d} NGÀY","elapsedEvent":"ĐÃ QUA MỐC SỰ KIỆN ĐƯỢC {d} NGÀY","invalidYear":"VUI LÒNG NHẬP NĂM HỢP LỆ (1 – 9999)","zenHint":"Nhấn H hoặc chạm đúp để hiện giao diện","autoBtn":"NĂM KẾ","cycleBtn":"TỰ CHẠY","customBtn":"TÙY CHỈNH","yearPh":"Năm","nextBadge":"NĂM KẾ","focusFull":"ĐẦY ĐỦ","focusYear":"CHỈ NĂM","focusTimer":"CHỈ ĐẾM","focusClean":"NĂM + ĐẾM","focusProg":"CHỈ %","focusCustom":"RIÊNG","dirVert":"DỌC","dirHoriz":"NGANG","dirRev":"ĐẢO","drawerTitle":"NOIR STUDIO • TÙY CHỈNH","resetBtn":"ĐẶT LẠI","tabView":"HIỂN THỊ","tabOrient":"DỌC/NGANG","tabStyle":"GIAO DIỆN","tabExtra":"NÂNG CAO","lblFocus":"CHẾ ĐỘ TẬP TRUNG (PHÍM M)","lblComponents":"BẬT / TẮT TỪNG THÀNH PHẦN","lblPresets":"PRESET GIAO DIỆN NHANH","lblStageDir":"HƯỚNG SÂN KHẤU (PHÍM O)","lblTilesFlow":"XẾP THẺ ĐẾM NGƯỢC","lblDockPos":"VỊ TRÍ THANH DOCK","lblAlign":"CĂN LỀ NỘI DUNG","lblRotate":"XOAY SÂN KHẤU (MÀN HÌNH PHỤ)","lblLayout":"BỐ CỤC PHONG CÁCH (PHÍM L)","lblYearScale":"KÍCH THƯỚC NĂM","lblClockScale":"KÍCH THƯỚC ĐẾM NGƯỢC","lblYearTrack":"GIÃN CHỮ SỐ NĂM","lblTheme":"CHẾ ĐỘ MÀU","lblAccent":"MÀU NHẤN (ACCENT)","lblYearStyle":"KIỂU SỐ NĂM","lblBgStyle":"HIỆU ỨNG NỀN","lblFont":"PHÔNG CHỮ SỐ","lblBlur":"ĐỘ MỜ KÍNH (BLUR)","lblAlpha":"ĐỘ ĐỤC BỀ MẶT KÍNH","lblRadius":"ĐỘ BO GÓC THẺ","lblCustomSub":"TIÊU ĐỀ / GHI CHÚ RIÊNG","lblCustomDate":"MỐC NGÀY GIỜ TÙY CHỈNH","lblCycleSpeed":"TỐC ĐỘ TỰ CHẠY CÁC NĂM","lblUtils":"TIỆN ÍCH NOIRSUITE","lblLang":"NGÔN NGỮ (43 NGÔN NGỮ)","lblBackup":"SAO LƯU / KHÔI PHỤC","lblFeedbackSec":"PHẢN HỒI & BÁO LỖI","togYear":"Hiển thị Số Năm","togCountdown":"Hiển thị Đếm ngược chính","togProgress":"Hiển thị Thanh tiến độ","togAllYears":"Hiển thị Lưới tất cả các năm","togMeta":"Nhãn chế độ & ngày mốc","togStepBtns":"Nút − / + đổi năm hai bên","togUnitLabels":"Nhãn đơn vị (NGÀY / GIỜ / ...)","togMs":"Hiển thị Mili-giây (MS)","togClock":"Đồng hồ hiện tại góc trên","togSound":"Âm thanh tích tắc (Offline)","togBurnIn":"Chống Burn-in OLED (Pixel Shift)","btnExport":"SAO CHÉP JSON","btnImport":"DÁN JSON","copiedToast":"Đã sao chép cấu hình JSON","importedToast":"Đã khôi phục cấu hình","invalidJsonToast":"JSON không hợp lệ","fbBtn":"GÓP Ý","fbTitle":"GỬI PHẢN HỒI • NOIRSUITE","fbTypeBug":"BÁO LỖI","fbTypeFeature":"ĐỀ XUẤT","fbTypeGeneral":"GÓP Ý","fbSubPh":"Tiêu đề phản hồi...","fbMsgPh":"Mô tả chi tiết lỗi hoặc ý tưởng của bạn...","fbAttach":"Đính kèm thông tin thiết bị & giao diện","fbSend":"GỬI EMAIL","fbCopy":"CHÉP EMAIL","fbCopied":"Đã chép: noirsuite@hotmail.com","fbOpened":"Đang mở ứng dụng Email...","fbNeedMsg":"Vui lòng nhập nội dung phản hồi","yearsDockBtn":"CÁC NĂM","hideYearsBtn":"ẨN","showYearsBtn":"HIỆN CÁC NĂM","togWakeLock":"Giữ sáng màn hình (Wake Lock)","zenFallbackToast":"Đang bật chế độ toàn màn hình Zen","togAutoFx":"Pháo hoa tự động giao thừa","btnTestNewYear":"THỬ GIAO THỪA (5s)","stopShowBtn":"DỪNG","celebrateBanner":"CHÚC MỪNG NĂM MỚI {y}","celebrateEventBanner":"ĐÃ ĐẾN GIỜ SỰ KIỆN!","testPreviewToast":"Mô phỏng 5 giây trước giao thừa..."},"en":{"name":"English","locale":"en-US","rtl":false,"autoTag":"AUTO • ALL YEARS","cycleTag":"AUTO-CYCLE • ALL YEARS","customFutureTag":"CUSTOM • COUNTDOWN","customPastTag":"PAST • ELAPSED","customEventTag":"CUSTOM EVENT","leap":"LEAP YEAR","days":"DAYS","hours":"HOURS","mins":"MINS","secs":"SECS","dayUnit":"d","progressCurrent":"YEAR {y} PROGRESS","progressRange":"PROGRESS {from} → {to}","progressDone":"YEAR {y} • COMPLETED","progressEvent":"PROGRESS TO {s}","allYearsHeading":"ALL YEARS • LIVE COUNTDOWN","cycleHintIdle":"CLICK ANY YEAR OR ENABLE CYCLE","cycleHintOn":"AUTO-SWITCHING EVERY {s}S","target":"00:00:00 • JAN 01, {y}","happyNewYear":"HAPPY NEW YEAR {y} • NOW COUNTING TO {next}","elapsedPast":"{d} DAYS PASSED SINCE JAN 01, {y}","elapsedEvent":"{d} DAYS PASSED SINCE EVENT","invalidYear":"ENTER A VALID YEAR (1 – 9999)","zenHint":"Press H or double-tap to show UI","autoBtn":"NEXT YR","cycleBtn":"CYCLE","customBtn":"CUSTOM","yearPh":"Year","nextBadge":"NEXT","focusFull":"FULL","focusYear":"YEAR ONLY","focusTimer":"TIMER","focusClean":"CLEAN","focusProg":"% ONLY","focusCustom":"CUSTOM","dirVert":"VERT","dirHoriz":"HORIZ","dirRev":"FLIP","drawerTitle":"NOIR STUDIO • CUSTOMIZER","resetBtn":"RESET","tabView":"DISPLAY","tabOrient":"LAYOUT","tabStyle":"STYLE","tabExtra":"MORE","lblFocus":"FOCUS MODE (KEY M)","lblComponents":"TOGGLE COMPONENTS","lblPresets":"QUICK PRESETS","lblStageDir":"STAGE ORIENTATION (KEY O)","lblTilesFlow":"COUNTDOWN TILES FLOW","lblDockPos":"DOCK POSITION","lblAlign":"CONTENT ALIGNMENT","lblRotate":"STAGE ROTATION","lblLayout":"VISUAL LAYOUT (KEY L)","lblYearScale":"YEAR SIZE","lblClockScale":"COUNTDOWN SIZE","lblYearTrack":"YEAR LETTER SPACING","lblTheme":"COLOR MODE","lblAccent":"ACCENT COLOR","lblYearStyle":"YEAR FINISH","lblBgStyle":"BACKGROUND EFFECT","lblFont":"NUMBER FONT","lblBlur":"GLASS BLUR","lblAlpha":"GLASS OPACITY","lblRadius":"CARD CORNER RADIUS","lblCustomSub":"CUSTOM TITLE / NOTE","lblCustomDate":"CUSTOM EVENT DATE & TIME","lblCycleSpeed":"AUTO-CYCLE INTERVAL","lblUtils":"NOIRSUITE UTILITIES","lblLang":"LANGUAGE (43 LANGUAGES)","lblBackup":"BACKUP / RESTORE","lblFeedbackSec":"FEEDBACK & BUG REPORT","togYear":"Show Year","togCountdown":"Show Main Countdown","togProgress":"Show Progress Bar","togAllYears":"Show All-Years Grid","togMeta":"Mode Tag & Target Date","togStepBtns":"Year − / + Step Buttons","togUnitLabels":"Unit Labels (DAYS / HOURS...)","togMs":"Show Milliseconds (MS)","togClock":"Show Live Clock","togSound":"Tick Sound (Offline)","togBurnIn":"OLED Burn-in Shift","btnExport":"COPY JSON","btnImport":"PASTE JSON","copiedToast":"Copied settings JSON","importedToast":"Settings restored","invalidJsonToast":"Invalid JSON","fbBtn":"FEEDBACK","fbTitle":"SEND FEEDBACK • NOIRSUITE","fbTypeBug":"BUG REPORT","fbTypeFeature":"FEATURE","fbTypeGeneral":"FEEDBACK","fbSubPh":"Subject...","fbMsgPh":"Describe the bug or your suggestion...","fbAttach":"Attach viewport & app diagnostics","fbSend":"SEND EMAIL","fbCopy":"COPY EMAIL","fbCopied":"Copied: noirsuite@hotmail.com","fbOpened":"Opening mail client...","fbNeedMsg":"Please write a message first","yearsDockBtn":"YEARS","hideYearsBtn":"HIDE","showYearsBtn":"SHOW YEARS","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"zh-CN":{"name":"简体中文","locale":"zh-CN","rtl":false,"autoTag":"自动 • 每年倒计时","cycleTag":"自动轮播 • 所有年份","customFutureTag":"自定义 • 倒计时","customPastTag":"过去年份 • 已过","customEventTag":"自定义事件","leap":"闰年","days":"天","hours":"时","mins":"分","secs":"秒","dayUnit":"天","progressCurrent":"{y} 年进度","progressRange":"进度 {from} → {to}","progressDone":"{y} 年 • 已完成","progressEvent":"距离 {s} 进度","allYearsHeading":"所有年份 • 实时倒计时","cycleHintIdle":"点击任意年份或开启轮播","cycleHintOn":"每 {s} 秒自动切换","target":"00:00:00 • {y}/01/01","happyNewYear":"{y} 新年快乐 • 正在倒计时至 {next}","elapsedPast":"距离 {y}/01/01 已过 {d} 天","elapsedEvent":"距离该事件已过 {d} 天","invalidYear":"请输入有效年份 (1 – 9999)","zenHint":"按 H 或双击显示界面","autoBtn":"下一年","cycleBtn":"轮播","customBtn":"自定义","yearPh":"年份","nextBadge":"下一年","focusFull":"完整","focusYear":"仅年份","focusTimer":"仅倒计时","focusClean":"简洁","focusProg":"仅进度","focusCustom":"自定义","dirVert":"纵向","dirHoriz":"横向","dirRev":"反转","drawerTitle":"NOIR STUDIO • 自定义","resetBtn":"重置","tabView":"显示","tabOrient":"横竖排","tabStyle":"外观","tabExtra":"高级","lblFocus":"专注模式 (M键)","lblComponents":"显示组件开关","lblPresets":"快捷预设","lblStageDir":"舞台方向 (O键)","lblTilesFlow":"倒计时排列","lblDockPos":"Dock 位置","lblAlign":"对齐方式","lblRotate":"画面旋转","lblLayout":"风格布局 (L键)","lblTheme":"主题模式","lblAccent":"强调色","lblLang":"语言 (43种语言)","lblFeedbackSec":"反馈与报错","fbBtn":"反馈","fbTitle":"发送反馈 • NOIRSUITE","fbTypeBug":"报错","fbTypeFeature":"建议","fbTypeGeneral":"反馈","fbSubPh":"主题...","fbMsgPh":"请描述问题或建议...","fbAttach":"附带设备与视口信息","fbSend":"发送邮件","fbCopy":"复制邮箱","fbCopied":"已复制: noirsuite@hotmail.com","fbOpened":"正在打开邮件客户端...","fbNeedMsg":"请输入反馈内容","yearsDockBtn":"年份栏","hideYearsBtn":"隐藏","showYearsBtn":"显示年份栏","togWakeLock":"保持屏幕常亮 (Wake Lock)","zenFallbackToast":"已切换至纯净全屏模式","togAutoFx":"跨年自动烟花秀","btnTestNewYear":"预览跨年烟花 (5秒)","stopShowBtn":"停止","celebrateBanner":"{y} 新年快乐","celebrateEventBanner":"目标时间已到！","testPreviewToast":"正在模拟跨年前5秒倒计时..."},"zh-TW":{"name":"繁體中文","locale":"zh-TW","rtl":false,"autoTag":"自動 • 每年倒數","cycleTag":"自動輪播 • 所有年份","customFutureTag":"自訂 • 倒數計時","customPastTag":"過去年份 • 已過","customEventTag":"自訂事件","leap":"閏年","days":"天","hours":"時","mins":"分","secs":"秒","dayUnit":"天","progressCurrent":"{y} 年進度","progressRange":"進度 {from} → {to}","progressDone":"{y} 年 • 已完成","progressEvent":"距離 {s} 進度","allYearsHeading":"所有年份 • 即時倒數","cycleHintIdle":"點擊任意年份或開啟輪播","cycleHintOn":"每 {s} 秒自動切換","target":"00:00:00 • {y}/01/01","happyNewYear":"{y} 新年快樂 • 正倒數至 {next}","elapsedPast":"距離 {y}/01/01 已過 {d} 天","elapsedEvent":"距離該事件已過 {d} 天","invalidYear":"請輸入有效年份 (1 – 9999)","zenHint":"按 H 或連點兩下顯示介面","autoBtn":"下一年","cycleBtn":"輪播","customBtn":"自訂","yearPh":"年份","nextBadge":"下一年","focusFull":"完整","focusYear":"僅年份","focusTimer":"僅倒數","focusClean":"簡潔","focusProg":"僅進度","focusCustom":"自訂","dirVert":"直向","dirHoriz":"橫向","dirRev":"反轉","drawerTitle":"NOIR STUDIO • 自訂","resetBtn":"重設","tabView":"顯示","tabOrient":"直橫排","tabStyle":"外觀","tabExtra":"進階","lblLang":"語言 (43種語言)","lblFeedbackSec":"意見回饋與回報","fbBtn":"回饋","fbTitle":"傳送回饋 • NOIRSUITE","fbTypeBug":"錯誤回報","fbTypeFeature":"功能建議","fbTypeGeneral":"意見","fbSend":"傳送郵件","fbCopy":"複製信箱","fbCopied":"已複製: noirsuite@hotmail.com","yearsDockBtn":"年份列","hideYearsBtn":"隱藏","showYearsBtn":"顯示年份列","togWakeLock":"保持螢幕恆亮 (Wake Lock)","zenFallbackToast":"已切換至純淨全螢幕模式","togAutoFx":"跨年自動煙火秀","btnTestNewYear":"預覽跨年煙火 (5秒)","stopShowBtn":"停止","celebrateBanner":"{y} 新年快樂","celebrateEventBanner":"目標時間已到！","testPreviewToast":"正在模擬跨年前5秒倒數..."},"ja":{"name":"日本語","locale":"ja-JP","rtl":false,"autoTag":"自動 • すべての年","cycleTag":"自動切替 • 全年カウント","customFutureTag":"カスタム • カウントダウン","customPastTag":"過去 • 経過日数","customEventTag":"カスタムイベント","leap":"うるう年","days":"日","hours":"時間","mins":"分","secs":"秒","dayUnit":"日","progressCurrent":"{y}年の進行率","progressRange":"進行率 {from} → {to}","progressDone":"{y}年 • 完了","progressEvent":"{s}までの進行率","allYearsHeading":"すべての年 • リアルタイム","cycleHintIdle":"年をクリックまたは自動切替","cycleHintOn":"{s}秒ごとに自動切替中","target":"00:00:00 • {y}年1月1日","happyNewYear":"あけましておめでとう {y} • {next}へカウント中","elapsedPast":"{y}/01/01 から {d} 日経過","elapsedEvent":"イベントから {d} 日経過","invalidYear":"有効な年を入力してください (1 – 9999)","zenHint":"Hキーまたはダブルタップで表示","autoBtn":"来年","cycleBtn":"自動","customBtn":"設定","yearPh":"年","nextBadge":"来年","focusFull":"すべて","focusYear":"年のみ","focusTimer":"タイマー","focusClean":"シンプル","focusProg":"%のみ","focusCustom":"カスタム","dirVert":"縦","dirHoriz":"横","dirRev":"反転","drawerTitle":"NOIR STUDIO • カスタマイズ","resetBtn":"リセット","tabView":"表示","tabOrient":"縦/横","tabStyle":"外観","tabExtra":"詳細","lblLang":"言語 (43言語)","lblFeedbackSec":"フィードバック・不具合報告","fbBtn":"報告","fbTitle":"フィードバック • NOIRSUITE","fbTypeBug":"不具合","fbTypeFeature":"要望","fbTypeGeneral":"感想","fbSend":"メール送信","fbCopy":"メールコピー","fbCopied":"コピー完了: noirsuite@hotmail.com","yearsDockBtn":"年一覧","hideYearsBtn":"非表示","showYearsBtn":"年一覧を表示","togWakeLock":"画面を常時点灯 (Wake Lock)","zenFallbackToast":"ゼン全画面モードに切替ました","togAutoFx":"年越し自動花火ショー","btnTestNewYear":"年越し花火テスト (5秒)","stopShowBtn":"停止","celebrateBanner":"あけましておめでとう {y}","celebrateEventBanner":"イベント時刻になりました！","testPreviewToast":"年越し5秒前をシミュレート中..."},"ko":{"name":"한국어","locale":"ko-KR","rtl":false,"autoTag":"자동 • 모든 연도","cycleTag":"자동 순환 • 모든 연도","customFutureTag":"사용자 지정 • 카운트다운","customPastTag":"과거 • 경과","customEventTag":"사용자 지정 이벤트","leap":"윤년","days":"일","hours":"시간","mins":"분","secs":"초","dayUnit":"일","progressCurrent":"{y}년 진행률","progressRange":"진행률 {from} → {to}","progressDone":"{y}년 • 완료","progressEvent":"{s}까지 진행률","allYearsHeading":"모든 연도 • 실시간 카운트다운","cycleHintIdle":"연도를 클릭하거나 자동 순환 켜기","cycleHintOn":"{s}초마다 자동 전환 중","target":"00:00:00 • {y}.01.01","happyNewYear":"새해 복 많이 받으세요 {y} • {next} 카운트다운 중","elapsedPast":"{y}.01.01 이후 {d}일 경과","elapsedEvent":"이벤트 이후 {d}일 경과","invalidYear":"유효한 연도를 입력하세요 (1 – 9999)","zenHint":"H 키 또는 두 번 탭하여 UI 표시","autoBtn":"내년","cycleBtn":"순환","customBtn":"설정","yearPh":"연도","nextBadge":"내년","focusFull":"전체","focusYear":"연도만","focusTimer":"타이머만","focusClean":"간편","focusProg":"%만","focusCustom":"사용자","dirVert":"세로","dirHoriz":"가로","dirRev":"반전","drawerTitle":"NOIR STUDIO • 사용자 지정","resetBtn":"초기화","tabView":"표시","tabOrient":"가로/세로","tabStyle":"스타일","tabExtra":"고급","lblLang":"언어 (43개 언어)","lblFeedbackSec":"피드백 및 버그 제보","fbBtn":"피드백","fbTitle":"피드백 보내기 • NOIRSUITE","fbTypeBug":"버그","fbTypeFeature":"제안","fbTypeGeneral":"의견","fbSend":"이메일 보내기","fbCopy":"이메일 복사","fbCopied":"복사됨: noirsuite@hotmail.com","yearsDockBtn":"연도바","hideYearsBtn":"숨김","showYearsBtn":"연도바 표시","togWakeLock":"화면 켜짐 유지 (Wake Lock)","zenFallbackToast":"깔끔한 젠 전체 화면으로 전환됨","togAutoFx":"새해 자동 불꽃놀이","btnTestNewYear":"새해 불꽃 테스트 (5초)","stopShowBtn":"중지","celebrateBanner":"새해 복 많이 받으세요 {y}","celebrateEventBanner":"이벤트 시간에 도달했습니다!","testPreviewToast":"새해 5초 전 시뮬레이션 중..."},"fr":{"name":"Français","locale":"fr-FR","rtl":false,"autoTag":"AUTO • TOUTES LES ANNÉES","cycleTag":"CYCLE AUTO • TOUTES LES ANNÉES","customFutureTag":"PERSO • COMPTE À REBOURS","customPastTag":"PASSÉ • ÉCOULÉ","customEventTag":"ÉVÉNEMENT PERSO","leap":"BISSEXTILE","days":"JOURS","hours":"HEURES","mins":"MIN","secs":"SEC","dayUnit":"j","progressCurrent":"PROGRESSION {y}","progressRange":"PROGRESSION {from} → {to}","progressDone":"ANNÉE {y} • TERMINÉE","progressEvent":"PROGRESSION VERS {s}","allYearsHeading":"TOUTES LES ANNÉES • EN DIRECT","cycleHintIdle":"CLIQUEZ UNE ANNÉE OU ACTIVEZ LE CYCLE","cycleHintOn":"CHANGEMENT TOUTES LES {s}S","target":"00:00:00 • 01/01/{y}","happyNewYear":"BONNE ANNÉE {y} • EN ROUTE VERS {next}","elapsedPast":"{d} JOURS ÉCOULÉS DEPUIS LE 01/01/{y}","elapsedEvent":"{d} JOURS ÉCOULÉS","invalidYear":"ENTREZ UNE ANNÉE VALIDE (1 – 9999)","zenHint":"Appuyez sur H ou double-tapez","autoBtn":"AN SUIV.","cycleBtn":"CYCLE","customBtn":"PERSO","yearPh":"Année","nextBadge":"SUIV.","focusFull":"COMPLET","focusYear":"ANNÉE","focusTimer":"CHRONO","focusClean":"ÉPURÉ","focusProg":"% SEUL","focusCustom":"PERSO","dirVert":"VERT.","dirHoriz":"HORIZ.","dirRev":"INV.","drawerTitle":"NOIR STUDIO • OPTIONS","resetBtn":"RÉINIT.","tabView":"AFFICH.","tabOrient":"ORIENT.","tabStyle":"STYLE","tabExtra":"PLUS","lblLang":"LANGUE (43 LANGUES)","lblFeedbackSec":"RETOUR & SIGNALEMENT","fbBtn":"AVIS","fbTitle":"ENVOYER UN AVIS • NOIRSUITE","fbTypeBug":"BUG","fbTypeFeature":"IDÉE","fbTypeGeneral":"AVIS","fbSend":"ENVOYER","fbCopy":"COPIER EMAIL","fbCopied":"Copié : noirsuite@hotmail.com","yearsDockBtn":"ANNÉES","hideYearsBtn":"MASQ.","showYearsBtn":"AFFICHER LES ANNÉES","togWakeLock":"Garder l'écran allumé","zenFallbackToast":"Mode plein écran Zen activé","togAutoFx":"Feux d'artifice auto (Nouvel An)","btnTestNewYear":"TESTER MINUIT (5s)","stopShowBtn":"STOP","celebrateBanner":"BONNE ANNÉE {y}","celebrateEventBanner":"C'EST L'HEURE !","testPreviewToast":"Simulation 5s avant minuit..."},"de":{"name":"Deutsch","locale":"de-DE","rtl":false,"autoTag":"AUTO • ALLE JAHRE","cycleTag":"AUTO-WECHSEL • ALLE JAHRE","customFutureTag":"EIGEN • COUNTDOWN","customPastTag":"VERGANGEN • VERSTRICHEN","customEventTag":"EIGENES EREIGNIS","leap":"SCHALTJAHR","days":"TAGE","hours":"STD","mins":"MIN","secs":"SEK","dayUnit":"T","progressCurrent":"JAHR {y} FORTSCHRITT","progressRange":"FORTSCHRITT {from} → {to}","progressDone":"JAHR {y} • ABGESCHLOSSEN","progressEvent":"FORTSCHRITT BIS {s}","allYearsHeading":"ALLE JAHRE • LIVE-COUNTDOWN","cycleHintIdle":"JAHR KLICKEN ODER WECHSEL STARTEN","cycleHintOn":"WECHSEL ALLE {s} SEK.","target":"00:00:00 • 01.01.{y}","happyNewYear":"FROHES NEUES JAHR {y} • COUNTDOWN ZU {next}","elapsedPast":"{d} TAGE SEIT 01.01.{y} VERGANGEN","elapsedEvent":"{d} TAGE VERGANGEN","invalidYear":"GÜLTIGES JAHR EINGEBEN (1 – 9999)","zenHint":"H drücken oder doppelt tippen","autoBtn":"NÄCHSTES","cycleBtn":"WECHSEL","customBtn":"ANPASSEN","yearPh":"Jahr","nextBadge":"NÄCHSTES","focusFull":"VOLL","focusYear":"NUR JAHR","focusTimer":"NUR ZEIT","focusClean":"KLAR","focusProg":"NUR %","focusCustom":"EIGEN","dirVert":"VERT.","dirHoriz":"HORIZ.","dirRev":"TAUSCH","drawerTitle":"NOIR STUDIO • ANPASSEN","resetBtn":"RESET","tabView":"ANSICHT","tabOrient":"RICHTUNG","tabStyle":"STIL","tabExtra":"MEHR","lblLang":"SPRACHE (43 SPRACHEN)","lblFeedbackSec":"FEEDBACK & FEHLER","fbBtn":"FEEDBACK","fbTitle":"FEEDBACK SENDEN • NOIRSUITE","fbTypeBug":"FEHLER","fbTypeFeature":"WUNSCH","fbTypeGeneral":"FEEDBACK","fbSend":"E-MAIL SENDEN","fbCopy":"E-MAIL KOPIEREN","fbCopied":"Kopiert: noirsuite@hotmail.com","yearsDockBtn":"JAHRE","hideYearsBtn":"AUSBL.","showYearsBtn":"JAHRE ANZEIGEN","togWakeLock":"Bildschirm wach halten","zenFallbackToast":"Zen-Vollbildmodus aktiviert","togAutoFx":"Automatisches Neujahrsfeuerwerk","btnTestNewYear":"SILVESTER TESTEN (5s)","stopShowBtn":"STOPP","celebrateBanner":"FROHES NEUES JAHR {y}","celebrateEventBanner":"EREIGNIS ERREICHT!","testPreviewToast":"Simuliere 5s bis Neujahr..."},"es":{"name":"Español","locale":"es-ES","rtl":false,"autoTag":"AUTO • TODOS LOS AÑOS","cycleTag":"CICLO AUTO • TODOS LOS AÑOS","customFutureTag":"PERS. • CUENTA ATRÁS","customPastTag":"PASADO • TRANSCURRIDO","customEventTag":"EVENTO PERSONALIZADO","leap":"BISIESTO","days":"DÍAS","hours":"HORAS","mins":"MIN","secs":"SEG","dayUnit":"d","progressCurrent":"PROGRESO DEL AÑO {y}","progressRange":"PROGRESO {from} → {to}","progressDone":"AÑO {y} • COMPLETADO","progressEvent":"PROGRESO HASTA {s}","allYearsHeading":"TODOS LOS AÑOS • EN VIVO","cycleHintIdle":"ELIGE UN AÑO O ACTIVA EL CICLO","cycleHintOn":"CAMBIO CADA {s}S","target":"00:00:00 • 01/01/{y}","happyNewYear":"¡FELIZ AÑO NUEVO {y}! • RUMBO A {next}","elapsedPast":"{d} DÍAS DESDE EL 01/01/{y}","elapsedEvent":"{d} DÍAS TRANSCURRIDOS","invalidYear":"INGRESA UN AÑO VÁLIDO (1 – 9999)","zenHint":"Pulsa H o toca dos veces","autoBtn":"PRÓXIMO","cycleBtn":"CICLO","customBtn":"AJUSTES","yearPh":"Año","nextBadge":"PRÓX.","focusFull":"COMPLETO","focusYear":"SOLO AÑO","focusTimer":"SOLO RELOJ","focusClean":"LIMPIO","focusProg":"SOLO %","focusCustom":"PERS.","dirVert":"VERT.","dirHoriz":"HORIZ.","dirRev":"INV.","drawerTitle":"NOIR STUDIO • AJUSTES","resetBtn":"REINICIAR","tabView":"VISTA","tabOrient":"ORIENT.","tabStyle":"ESTILO","tabExtra":"MÁS","lblLang":"IDIOMA (43 IDIOMAS)","lblFeedbackSec":"COMENTARIOS Y ERRORES","fbBtn":"ENVIAR","fbTitle":"COMENTARIOS • NOIRSUITE","fbTypeBug":"ERROR","fbTypeFeature":"IDEA","fbTypeGeneral":"OPINIÓN","fbSend":"ENVIAR CORREO","fbCopy":"COPIAR CORREO","fbCopied":"Copiado: noirsuite@hotmail.com","yearsDockBtn":"AÑOS","hideYearsBtn":"OCULT.","showYearsBtn":"MOSTRAR AÑOS","togWakeLock":"Mantener pantalla encendida","zenFallbackToast":"Modo pantalla completa Zen","togAutoFx":"Fuegos artificiales automáticos","btnTestNewYear":"PROBAR AÑO NUEVO (5s)","stopShowBtn":"PARAR","celebrateBanner":"¡FELIZ AÑO NUEVO {y}!","celebrateEventBanner":"¡LLEGÓ EL MOMENTO!","testPreviewToast":"Simulando 5s para Año Nuevo..."},"pt":{"name":"Português","locale":"pt-BR","rtl":false,"autoTag":"AUTO • TODOS OS ANOS","cycleTag":"CICLO AUTO • TODOS OS ANOS","customFutureTag":"PERS. • CONTAGEM","customPastTag":"PASSADO • DECORRIDO","customEventTag":"EVENTO PERSONALIZADO","leap":"BISSEXTO","days":"DIAS","hours":"HORAS","mins":"MIN","secs":"SEG","dayUnit":"d","progressCurrent":"PROGRESSO DE {y}","progressRange":"PROGRESSO {from} → {to}","progressDone":"ANO {y} • CONCLUÍDO","progressEvent":"PROGRESSO ATÉ {s}","allYearsHeading":"TODOS OS ANOS • AO VIVO","cycleHintIdle":"CLIQUE EM UM ANO OU ATIVE O CICLO","cycleHintOn":"ALTERNANDO A CADA {s}S","target":"00:00:00 • 01/01/{y}","happyNewYear":"FELIZ ANO NOVO {y} • CONTANDO PARA {next}","elapsedPast":"{d} DIAS DESDE 01/01/{y}","elapsedEvent":"{d} DIAS DECORRIDOS","invalidYear":"INSIRA UM ANO VÁLIDO (1 – 9999)","zenHint":"Pressione H ou toque duas vezes","autoBtn":"PRÓXIMO","cycleBtn":"CICLO","customBtn":"AJUSTES","yearPh":"Ano","nextBadge":"PRÓX.","focusFull":"COMPLETO","focusYear":"SÓ ANO","focusTimer":"SÓ TEMPO","focusClean":"LIMPO","focusProg":"SÓ %","focusCustom":"PERS.","dirVert":"VERT.","dirHoriz":"HORIZ.","dirRev":"INV.","drawerTitle":"NOIR STUDIO • AJUSTES","resetBtn":"REDEFINIR","tabView":"EXIBIR","tabOrient":"ORIENT.","tabStyle":"ESTILO","tabExtra":"MAIS","lblLang":"IDIOMA (43 IDIOMAS)","lblFeedbackSec":"FEEDBACK E BUGS","fbBtn":"FEEDBACK","fbTitle":"ENVIAR FEEDBACK • NOIRSUITE","fbTypeBug":"BUG","fbTypeFeature":"IDEIA","fbTypeGeneral":"FEEDBACK","fbSend":"ENVIAR E-MAIL","fbCopy":"COPIAR E-MAIL","fbCopied":"Copiado: noirsuite@hotmail.com","yearsDockBtn":"ANOS","hideYearsBtn":"OCULT.","showYearsBtn":"MOSTRAR ANOS","togWakeLock":"Manter tela acesa","zenFallbackToast":"Modo tela cheia Zen ativado","togAutoFx":"Fogos automáticos de Ano Novo","btnTestNewYear":"TESTAR VIRADA (5s)","stopShowBtn":"PARAR","celebrateBanner":"FELIZ ANO NOVO {y}","celebrateEventBanner":"CHEGOU A HORA!","testPreviewToast":"Simulando 5s para a virada..."},"it":{"name":"Italiano","locale":"it-IT","rtl":false,"autoTag":"AUTO • TUTTI GLI ANNI","cycleTag":"CICLO AUTO • TUTTI GLI ANNI","customFutureTag":"PERS. • CONTO ALLA ROVESCIA","customPastTag":"PASSATO • TRASCORSO","customEventTag":"EVENTO PERSONALIZZATO","leap":"BISESTILE","days":"GIORNI","hours":"ORE","mins":"MIN","secs":"SEC","dayUnit":"g","progressCurrent":"AVANZAMENTO {y}","progressRange":"AVANZAMENTO {from} → {to}","progressDone":"ANNO {y} • COMPLETATO","progressEvent":"AVANZAMENTO VERSO {s}","allYearsHeading":"TUTTI GLI ANNI • LIVE","cycleHintIdle":"CLICCA UN ANNO O ATTIVA CICLO","cycleHintOn":"CAMBIO OGNI {s}S","target":"00:00:00 • 01/01/{y}","happyNewYear":"BUON ANNO {y} • VERSO IL {next}","elapsedPast":"{d} GIORNI DAL 01/01/{y}","elapsedEvent":"{d} GIORNI TRASCORSI","invalidYear":"INSERISCI UN ANNO VALIDO (1 – 9999)","zenHint":"Premi H o tocca due volte","autoBtn":"PROSSIMO","cycleBtn":"CICLO","customBtn":"OPZIONI","yearPh":"Anno","nextBadge":"PROSS.","focusFull":"TUTTO","focusYear":"SOLO ANNO","focusTimer":"TIMER","focusClean":"PULITO","focusProg":"SOLO %","focusCustom":"PERS.","dirVert":"VERT.","dirHoriz":"ORIZZ.","dirRev":"INV.","drawerTitle":"NOIR STUDIO • OPZIONI","resetBtn":"RESET","tabView":"VISTA","tabOrient":"ORIENT.","tabStyle":"STILE","tabExtra":"ALTRO","lblLang":"LINGUA (43 LINGUE)","lblFeedbackSec":"FEEDBACK E SEGNALAZIONI","fbBtn":"FEEDBACK","fbTitle":"INVIA FEEDBACK • NOIRSUITE","fbTypeBug":"BUG","fbTypeFeature":"IDEA","fbTypeGeneral":"FEEDBACK","fbSend":"INVIA EMAIL","fbCopy":"COPIA EMAIL","fbCopied":"Copiato: noirsuite@hotmail.com","yearsDockBtn":"ANNI","hideYearsBtn":"NASCONDI","showYearsBtn":"MOSTRA ANNI","togWakeLock":"Mantieni schermo attivo","zenFallbackToast":"Modalità schermo intero Zen","togAutoFx":"Fuochi automatici di Capodanno","btnTestNewYear":"PROVA CAPODANNO (5s)","stopShowBtn":"STOP","celebrateBanner":"BUON ANNO {y}","celebrateEventBanner":"È IL MOMENTO!","testPreviewToast":"Simulazione 5s a mezzanotte..."},"ru":{"name":"Русский","locale":"ru-RU","rtl":false,"autoTag":"АВТО • ВСЕ ГОДЫ","cycleTag":"АВТОЦИКЛ • ВСЕ ГОДЫ","customFutureTag":"СВОЙ • ОТСЧЁТ","customPastTag":"ПРОШЛОЕ • ПРОШЛО","customEventTag":"СВОЁ СОБЫТИЕ","leap":"ВИСОКОСНЫЙ","days":"ДНЕЙ","hours":"ЧАСОВ","mins":"МИН","secs":"СЕК","dayUnit":"д","progressCurrent":"ПРОГРЕСС {y} ГОДА","progressRange":"ПРОГРЕСС {from} → {to}","progressDone":"{y} ГОД • ЗАВЕРШЁН","progressEvent":"ПРОГРЕСС ДО {s}","allYearsHeading":"ВСЕ ГОДЫ • В РЕАЛЬНОМ ВРЕМЕНИ","cycleHintIdle":"ВЫБЕРИТЕ ГОД ИЛИ ВКЛЮЧИТЕ ЦИКЛ","cycleHintOn":"СМЕНА КАЖДЫЕ {s} СЕК.","target":"00:00:00 • 01.01.{y}","happyNewYear":"С НОВЫМ ГОДОМ {y}! • ОТСЧЁТ ДО {next}","elapsedPast":"С 01.01.{y} ПРОШЛО {d} ДН.","elapsedEvent":"ПРОШЛО {d} ДН.","invalidYear":"ВВЕДИТЕ ГОД ОТ 1 ДО 9999","zenHint":"Нажмите H или дважды коснитесь","autoBtn":"СЛЕД. ГОД","cycleBtn":"ЦИКЛ","customBtn":"НАСТР.","yearPh":"Год","nextBadge":"СЛЕД.","focusFull":"ВСЁ","focusYear":"ТОЛЬКО ГОД","focusTimer":"ТАЙМЕР","focusClean":"ЧИСТО","focusProg":"ТОЛЬКО %","focusCustom":"СВОЙ","dirVert":"ВЕРТ.","dirHoriz":"ГОРИЗ.","dirRev":"ОБРАТ.","drawerTitle":"NOIR STUDIO • НАСТРОЙКИ","resetBtn":"СБРОС","tabView":"ВИД","tabOrient":"ОРИЕНТ.","tabStyle":"СТИЛЬ","tabExtra":"ЕЩЁ","lblLang":"ЯЗЫК (43 ЯЗЫКА)","lblFeedbackSec":"ОБРАТНАЯ СВЯЗЬ","fbBtn":"ОТЗЫВ","fbTitle":"ОБРАТНАЯ СВЯЗЬ • NOIRSUITE","fbTypeBug":"ОШИБКА","fbTypeFeature":"ИДЕЯ","fbTypeGeneral":"ОТЗЫВ","fbSend":"ОТПРАВИТЬ","fbCopy":"КОПИРОВАТЬ","fbCopied":"Скопировано: noirsuite@hotmail.com","yearsDockBtn":"ГОДЫ","hideYearsBtn":"СКРЫТЬ","showYearsBtn":"ПОКАЗАТЬ ГОДЫ","togWakeLock":"Не выключать экран","zenFallbackToast":"Включён полноэкранный режим Zen","togAutoFx":"Авто-салют в Новый год","btnTestNewYear":"ТЕСТ НОВОГО ГОДА (5с)","stopShowBtn":"СТОП","celebrateBanner":"С НОВЫМ ГОДОМ {y}!","celebrateEventBanner":"ВРЕМЯ НАСТУПИЛО!","testPreviewToast":"Симуляция 5 сек до полуночи..."},"ar":{"name":"العربية","locale":"ar-SA","rtl":true,"autoTag":"تلقائي • جميع السنوات","cycleTag":"تبديل تلقائي • جميع السنوات","customFutureTag":"مخصص • عد تنازلي","customPastTag":"ماضي • منقضي","customEventTag":"حدث مخصص","leap":"سنة كبيسة","days":"أيام","hours":"ساعات","mins":"دقائق","secs":"ثوانٍ","dayUnit":"ي","progressCurrent":"تقدم عام {y}","progressRange":"التقدم {from} ← {to}","progressDone":"عام {y} • مكتمل","progressEvent":"التقدم حتى {s}","allYearsHeading":"جميع السنوات • عد مباشر","cycleHintIdle":"اختر سنة أو فعّل التبديل التلقائي","cycleHintOn":"تبديل كل {s} ثوانٍ","target":"00:00:00 • 01/01/{y}","happyNewYear":"عام سعيد {y} • العد التنازلي نحو {next}","elapsedPast":"مضى {d} يوماً منذ 01/01/{y}","elapsedEvent":"مضى {d} يوماً منذ الحدث","invalidYear":"أدخل سنة صالحة (1 – 9999)","zenHint":"اضغط H أو انقر مرتين للإظهار","autoBtn":"القادم","cycleBtn":"تبديل","customBtn":"تخصيص","yearPh":"السنة","nextBadge":"التالي","focusFull":"كامل","focusYear":"السنة فقط","focusTimer":"المؤقت","focusClean":"مبسط","focusProg":"النسبة","focusCustom":"مخصص","dirVert":"عمودي","dirHoriz":"أفقي","dirRev":"عكس","drawerTitle":"NOIR STUDIO • التخصيص","resetBtn":"إعادة ضبط","tabView":"العرض","tabOrient":"الاتجاه","tabStyle":"المظهر","tabExtra":"المزيد","lblLang":"اللغة (43 لغة)","lblFeedbackSec":"الملاحظات والأخطاء","fbBtn":"ملاحظات","fbTitle":"إرسال ملاحظات • NOIRSUITE","fbTypeBug":"خطأ","fbTypeFeature":"اقتراح","fbTypeGeneral":"رأي","fbSend":"إرسال بريد","fbCopy":"نسخ البريد","fbCopied":"تم النسخ: noirsuite@hotmail.com","yearsDockBtn":"السنوات","hideYearsBtn":"إخفاء","showYearsBtn":"إظهار السنوات","togWakeLock":"إبقاء الشاشة مضاءة","zenFallbackToast":"تم تفعيل وضع ملء الشاشة Zen","togAutoFx":"ألعاب نارية تلقائية للعام الجديد","btnTestNewYear":"تجربة رأس السنة (5ث)","stopShowBtn":"إيقاف","celebrateBanner":"عام سعيد {y}","celebrateEventBanner":"حان وقت الحدث!","testPreviewToast":"محاكاة 5 ثوانٍ قبل العام الجديد..."},"he":{"name":"עברית","locale":"he-IL","rtl":true,"autoTag":"אוטומטי • כל השנים","cycleTag":"מחזור אוטומטי • כל השנים","customFutureTag":"מותאם • ספירה לאחור","customPastTag":"עבר • חלף","customEventTag":"אירוע מותאם","leap":"מעוברת","days":"ימים","hours":"שעות","mins":"דקות","secs":"שניות","dayUnit":"י'","progressCurrent":"התקדמות שנת {y}","progressRange":"התקדמות {from} ← {to}","progressDone":"שנת {y} • הושלמה","progressEvent":"התקדמות עד {s}","allYearsHeading":"כל השנים • בזמן אמת","cycleHintIdle":"בחר שנה או הפעל מחזור","cycleHintOn":"מתחלף כל {s} שניות","target":"00:00:00 • 01/01/{y}","happyNewYear":"שנה טובה {y} • סופרים ל-{next}","elapsedPast":"חלפו {d} ימים מ-01/01/{y}","elapsedEvent":"חלפו {d} ימים","invalidYear":"הזן שנה תקינה (1 – 9999)","zenHint":"לחץ H או הקש פעמיים","autoBtn":"הבאה","cycleBtn":"מחזור","customBtn":"התאמה","yearPh":"שנה","nextBadge":"הבאה","focusFull":"מלא","focusYear":"שנה בלבד","focusTimer":"שעון","focusClean":"נקי","focusProg":"% בלבד","focusCustom":"מותאם","dirVert":"אנכי","dirHoriz":"אופקי","dirRev":"הפוך","drawerTitle":"NOIR STUDIO • התאמה","resetBtn":"איפוס","tabView":"תצוגה","tabOrient":"כיוון","tabStyle":"עיצוב","tabExtra":"עוד","lblLang":"שפה (43 שפות)","lblFeedbackSec":"משוב ודיווח תקלות","fbBtn":"משוב","fbTitle":"שליחת משוב • NOIRSUITE","fbTypeBug":"באג","fbTypeFeature":"הצעה","fbTypeGeneral":"משוב","fbSend":"שלח מייל","fbCopy":"העתק מייל","fbCopied":"הועתק: noirsuite@hotmail.com","yearsDockBtn":"שנים","hideYearsBtn":"הסתר","showYearsBtn":"הצג שנים","togWakeLock":"השאר מסך דולק","zenFallbackToast":"מצב מסך מלא Zen הופעל","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"fa":{"name":"فارسی","locale":"fa-IR","rtl":true,"autoTag":"خودکار • همه سال‌ها","cycleTag":"چرخش خودکار • همه سال‌ها","customFutureTag":"دلخواه • شمارش معکوس","customPastTag":"گذشته • سپری‌شده","customEventTag":"رویداد دلخواه","leap":"کبیسه","days":"روز","hours":"ساعت","mins":"دقیقه","secs":"ثانیه","dayUnit":"ر","progressCurrent":"پیشرفت سال {y}","progressRange":"پیشرفت {from} ← {to}","progressDone":"سال {y} • تکمیل شد","progressEvent":"پیشرفت تا {s}","allYearsHeading":"همه سال‌ها • زنده","cycleHintIdle":"سالی را انتخاب کنید یا چرخش را بزنید","cycleHintOn":"تغییر هر {s} ثانیه","target":"00:00:00 • 01/01/{y}","happyNewYear":"سال نو {y} مبارک • شمارش تا {next}","elapsedPast":"{d} روز از 01/01/{y} گذشته","elapsedEvent":"{d} روز گذشته","invalidYear":"سال معتبر وارد کنید (1 – 9999)","zenHint":"کلید H یا دوبار لمس","autoBtn":"سال بعد","cycleBtn":"چرخش","customBtn":"سفارشی","yearPh":"سال","nextBadge":"بعدی","focusFull":"کامل","focusYear":"فقط سال","focusTimer":"شمارشگر","focusClean":"ساده","focusProg":"فقط ٪","focusCustom":"دلخواه","dirVert":"عمودی","dirHoriz":"افقی","dirRev":"معکوس","drawerTitle":"NOIR STUDIO • سفارشی‌سازی","resetBtn":"بازنشانی","tabView":"نمایش","tabOrient":"جهت","tabStyle":"ظاهر","tabExtra":"بیشتر","lblLang":"زبان (43 زبان)","lblFeedbackSec":"بازخورد و گزارش خطا","fbBtn":"بازخورد","fbTitle":"ارسال بازخورد • NOIRSUITE","fbTypeBug":"خطا","fbTypeFeature":"پیشنهاد","fbTypeGeneral":"نظر","fbSend":"ارسال ایمیل","fbCopy":"کپی ایمیل","fbCopied":"کپی شد: noirsuite@hotmail.com","yearsDockBtn":"سال‌ها","hideYearsBtn":"پنهان","showYearsBtn":"نمایش سال‌ها","togWakeLock":"روشن نگه‌داشتن صفحه","zenFallbackToast":"حالت تمام‌صفحه Zen فعال شد","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"ur":{"name":"اردو","locale":"ur-PK","rtl":true,"autoTag":"خودکار • تمام سال","cycleTag":"خودکار گردش • تمام سال","customFutureTag":"کسٹم • الٹی گنتی","customPastTag":"ماضی • گزر چکا","customEventTag":"کسٹم ایونٹ","leap":"لیپ سال","days":"دن","hours":"گھنٹے","mins":"منٹ","secs":"سیکنڈ","dayUnit":"دن","progressCurrent":"سال {y} کی پیش رفت","progressRange":"پیش رفت {from} ← {to}","progressDone":"سال {y} • مکمل","progressEvent":"{s} تک پیش رفت","allYearsHeading":"تمام سال • لائیو الٹی گنتی","cycleHintIdle":"کوئی سال منتخب کریں یا گردش آن کریں","cycleHintOn":"ہر {s} سیکنڈ میں تبدیلی","target":"00:00:00 • 01/01/{y}","happyNewYear":"نیا سال مبارک {y} • {next} کی طرف","elapsedPast":"01/01/{y} سے {d} دن گزرے","elapsedEvent":"{d} دن گزر چکے","invalidYear":"درست سال درج کریں (1 – 9999)","zenHint":"H دبائیں یا دو بار ٹیپ کریں","autoBtn":"اگلا سال","cycleBtn":"گردش","customBtn":"ترتیب","yearPh":"سال","nextBadge":"اگلا","focusFull":"مکمل","focusYear":"صرف سال","focusTimer":"ٹائمر","focusClean":"سادہ","focusProg":"صرف ٪","focusCustom":"کسٹم","dirVert":"عمودی","dirHoriz":"افقی","dirRev":"الٹ","drawerTitle":"NOIR STUDIO • ترتیبات","resetBtn":"ری سیٹ","tabView":"منظر","tabOrient":"سمت","tabStyle":"انداز","tabExtra":"مزید","lblLang":"زبان (43 زبانیں)","lblFeedbackSec":"تاثرات اور بگ رپورٹ","fbBtn":"تاثرات","fbTitle":"تاثرات بھیجیں • NOIRSUITE","fbTypeBug":"خرابی","fbTypeFeature":"تجویز","fbTypeGeneral":"رائے","fbSend":"ای میل بھیجیں","fbCopy":"ای میل کاپی","fbCopied":"کاپی ہو گیا: noirsuite@hotmail.com","yearsDockBtn":"سال","hideYearsBtn":"چھپائیں","showYearsBtn":"سال دکھائیں","togWakeLock":"اسکرین روشن رکھیں","zenFallbackToast":"زین فل اسکرین فعال ہو گئی","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"hi":{"name":"हिन्दी","locale":"hi-IN","rtl":false,"autoTag":"ऑटो • सभी वर्ष","cycleTag":"ऑटो-साइकिल • सभी वर्ष","customFutureTag":"कस्टम • उलटी गिनती","customPastTag":"अतीत • बीता समय","customEventTag":"कस्टम इवेंट","leap":"लीप वर्ष","days":"दिन","hours":"घंटे","mins":"मिनट","secs":"सेकंड","dayUnit":"दि","progressCurrent":"वर्ष {y} प्रगति","progressRange":"प्रगति {from} → {to}","progressDone":"वर्ष {y} • पूर्ण","progressEvent":"{s} तक प्रगति","allYearsHeading":"सभी वर्ष • लाइव काउंटडाउन","cycleHintIdle":"कोई वर्ष चुनें या साइकिल चालू करें","cycleHintOn":"हर {s} सेकंड में बदल रहा है","target":"00:00:00 • 01/01/{y}","happyNewYear":"नव वर्ष {y} की शुभकामनाएं • {next} की गिनती","elapsedPast":"01/01/{y} से {d} दिन बीते","elapsedEvent":"{d} दिन बीत चुके","invalidYear":"मान्य वर्ष दर्ज करें (1 – 9999)","zenHint":"H दबाएं या डबल टैप करें","autoBtn":"अगला वर्ष","cycleBtn":"साइकिल","customBtn":"कस्टम","yearPh":"वर्ष","nextBadge":"अगला","focusFull":"पूर्ण","focusYear":"केवल वर्ष","focusTimer":"टाइमर","focusClean":"साफ़","focusProg":"केवल %","focusCustom":"कस्टम","dirVert":"लंबवत","dirHoriz":"क्षैतिज","dirRev":"उलटा","drawerTitle":"NOIR STUDIO • कस्टमाइज़","resetBtn":"रीसेट","tabView":"दृश्य","tabOrient":"दिशा","tabStyle":"शैली","tabExtra":"अधिक","lblLang":"भाषा (43 भाषाएँ)","lblFeedbackSec":"प्रतिक्रिया और बग रिपोर्ट","fbBtn":"फ़ीडबैक","fbTitle":"प्रतिक्रिया भेजें • NOIRSUITE","fbTypeBug":"बग","fbTypeFeature":"सुझाव","fbTypeGeneral":"फ़ीडबैक","fbSend":"ईमेल भेजें","fbCopy":"ईमेल कॉपी","fbCopied":"कॉपी किया गया: noirsuite@hotmail.com","yearsDockBtn":"वर्ष बार","hideYearsBtn":"छिपाएँ","showYearsBtn":"वर्ष बार दिखाएँ","togWakeLock":"स्क्रीन चालू रखें (Wake Lock)","zenFallbackToast":"ज़ेन फुलस्क्रीन मोड चालू","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"bn":{"name":"বাংলা","locale":"bn-BD","rtl":false,"autoTag":"অটো • সব বছর","cycleTag":"অটো-সাইকেল • সব বছর","days":"দিন","hours":"ঘণ্টা","mins":"মিনিট","secs":"সেকেন্ড","dayUnit":"দি","progressCurrent":"{y} সালের অগ্রগতি","progressRange":"অগ্রগতি {from} → {to}","allYearsHeading":"সব বছর • লাইভ কাউন্টডাউন","leap":"অধিবর্ষ","autoBtn":"পরের বছর","cycleBtn":"সাইকেল","customBtn":"কাস্টম","yearPh":"বছর","nextBadge":"পরবর্তী","dirVert":"উল্লম্ব","dirHoriz":"অনুভূমিক","dirRev":"উল্টো","fbBtn":"ফিডব্যাক","fbTitle":"ফিডব্যাক পাঠান • NOIRSUITE","fbSend":"ইমেইল পাঠান","fbCopy":"ইমেইল কপি","yearsDockBtn":"বছর","hideYearsBtn":"লুকান","showYearsBtn":"বছর দেখান","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"th":{"name":"ไทย","locale":"th-TH","rtl":false,"autoTag":"อัตโนมัติ • ทุกปี","cycleTag":"สลับอัตโนมัติ • ทุกปี","customFutureTag":"กำหนดเอง • นับถอยหลัง","customPastTag":"อดีต • ผ่านมาแล้ว","customEventTag":"กิจกรรมกำหนดเอง","leap":"อธิกสุรทิน","days":"วัน","hours":"ชั่วโมง","mins":"นาที","secs":"วินาที","dayUnit":"ว","progressCurrent":"ความคืบหน้าปี {y}","progressRange":"ความคืบหน้า {from} → {to}","progressDone":"ปี {y} • เสร็จสิ้น","progressEvent":"ความคืบหน้าสู่ {s}","allYearsHeading":"ทุกปี • นับถอยหลังสด","cycleHintIdle":"คลิกปีใดก็ได้หรือเปิดโหมดสลับ","cycleHintOn":"สลับอัตโนมัติทุก {s} วินาที","target":"00:00:00 • 01/01/{y}","happyNewYear":"สวัสดีปีใหม่ {y} • นับถอยหลังสู่ {next}","autoBtn":"ปีหน้า","cycleBtn":"สลับปี","customBtn":"ปรับแต่ง","yearPh":"ปี","nextBadge":"ปีหน้า","focusFull":"ทั้งหมด","focusYear":"เฉพาะปี","focusTimer":"เฉพาะเวลา","focusClean":"เรียบง่าย","focusProg":"เฉพาะ %","focusCustom":"กำหนดเอง","dirVert":"แนวตั้ง","dirHoriz":"แนวนอน","dirRev":"สลับด้าน","drawerTitle":"NOIR STUDIO • ปรับแต่ง","resetBtn":"รีเซ็ต","tabView":"แสดงผล","tabOrient":"ตั้ง/นอน","tabStyle":"สไตล์","tabExtra":"เพิ่มเติม","lblLang":"ภาษา (43 ภาษา)","lblFeedbackSec":"ข้อเสนอแนะและแจ้งปัญหา","fbBtn":"แจ้งปัญหา","fbTitle":"ส่งข้อเสนอแนะ • NOIRSUITE","fbTypeBug":"แจ้งบั๊ก","fbTypeFeature":"แนะนำ","fbTypeGeneral":"ทั่วไป","fbSend":"ส่งอีเมล","fbCopy":"คัดลอกอีเมล","fbCopied":"คัดลอกแล้ว: noirsuite@hotmail.com","yearsDockBtn":"แถบปี","hideYearsBtn":"ซ่อน","showYearsBtn":"แสดงแถบปี","togWakeLock":"เปิดหน้าจอค้างไว้ (Wake Lock)","zenFallbackToast":"เปิดโหมดเต็มหน้าจอ Zen แล้ว","togAutoFx":"จุดพลุอัตโนมัติเมื่อขึ้นปีใหม่","btnTestNewYear":"ทดสอบพลุปีใหม่ (5 วิ)","stopShowBtn":"หยุด","celebrateBanner":"สวัสดีปีใหม่ {y}","celebrateEventBanner":"ถึงเวลาที่กำหนดแล้ว!","testPreviewToast":"กำลังจำลอง 5 วินาทีก่อนปีใหม่..."},"id":{"name":"Bahasa Indonesia","locale":"id-ID","rtl":false,"autoTag":"OTOMATIS • SEMUA TAHUN","cycleTag":"PUTAR OTOMATIS • SEMUA TAHUN","customFutureTag":"KUSTOM • HITUNG MUNDUR","customPastTag":"LAMPAU • BERLALU","customEventTag":"ACARA KUSTOM","leap":"KABISAT","days":"HARI","hours":"JAM","mins":"MENIT","secs":"DETIK","dayUnit":"h","progressCurrent":"PROGRES TAHUN {y}","progressRange":"PROGRES {from} → {to}","progressDone":"TAHUN {y} • SELESAI","allYearsHeading":"SEMUA TAHUN • LANGSUNG","autoBtn":"THN DEPAN","cycleBtn":"PUTAR","customBtn":"ATUR","yearPh":"Tahun","nextBadge":"BERIKUTNYA","focusFull":"PENUH","focusYear":"TAHUN","focusTimer":"WAKTU","focusClean":"BERSIH","focusProg":"% SAJA","dirVert":"VERT.","dirHoriz":"HORIZ.","dirRev":"BALIK","tabView":"TAMPILAN","tabOrient":"ARAH","tabStyle":"GAYA","tabExtra":"LAINNYA","lblLang":"BAHASA (43 BAHASA)","lblFeedbackSec":"MASUKAN & LAPOR BUG","fbBtn":"MASUKAN","fbTitle":"KIRIM MASUKAN • NOIRSUITE","fbSend":"KIRIM EMAIL","fbCopy":"SALIN EMAIL","yearsDockBtn":"TAHUN","hideYearsBtn":"SEMB.","showYearsBtn":"TAMPILKAN TAHUN","togWakeLock":"Tetap Nyalakan Layar","zenFallbackToast":"Mode layar penuh Zen aktif","togAutoFx":"Kembang Api Otomatis Tahun Baru","btnTestNewYear":"UJI TAHUN BARU (5d)","stopShowBtn":"BERHENTI","celebrateBanner":"SELAMAT TAHUN BARU {y}","celebrateEventBanner":"WAKTUNYA TIBA!","testPreviewToast":"Simulasi 5 detik menuju Tahun Baru..."},"ms":{"name":"Bahasa Melayu","locale":"ms-MY","rtl":false,"autoTag":"AUTO • SEMUA TAHUN","cycleTag":"KITAR AUTO • SEMUA TAHUN","leap":"LOMPAT","days":"HARI","hours":"JAM","mins":"MINIT","secs":"SAAT","dayUnit":"h","progressCurrent":"KEMAJUAN TAHUN {y}","progressRange":"KEMAJUAN {from} → {to}","allYearsHeading":"SEMUA TAHUN • LANGSUNG","autoBtn":"THN DEPAN","cycleBtn":"KITAR","customBtn":"SUAI","yearPh":"Tahun","nextBadge":"DEPAN","dirVert":"MENEGAK","dirHoriz":"MELINTANG","dirRev":"TERBALIK","fbBtn":"MAKLUM BALAS","fbTitle":"HANTAR MAKLUM BALAS • NOIRSUITE","fbSend":"HANTAR E-MEL","fbCopy":"SALIN E-MEL","yearsDockBtn":"TAHUN","hideYearsBtn":"SOROK","showYearsBtn":"PAPAR TAHUN","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"fil":{"name":"Filipino","locale":"fil-PH","rtl":false,"autoTag":"AUTO • LAHAT NG TAON","cycleTag":"AUTO-IKOT • LAHAT NG TAON","leap":"LEAP YEAR","days":"ARAW","hours":"ORAS","mins":"MINUTO","secs":"SEGUNDO","dayUnit":"a","progressCurrent":"PROGRESO NG {y}","progressRange":"PROGRESO {from} → {to}","allYearsHeading":"LAHAT NG TAON • LIVE","autoBtn":"SUSUNOD","cycleBtn":"IKOT","customBtn":"AYOS","yearPh":"Taon","nextBadge":"SUSUNOD","dirVert":"PATAYO","dirHoriz":"PAHALANG","dirRev":"BALIGTAD","fbBtn":"FEEDBACK","fbTitle":"MAGPADALA NG FEEDBACK • NOIRSUITE","fbSend":"IPADALA","fbCopy":"KOPYAHIN","yearsDockBtn":"TAON","hideYearsBtn":"ITAGO","showYearsBtn":"IPAKITA ANG TAON","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"tr":{"name":"Türkçe","locale":"tr-TR","rtl":false,"autoTag":"OTO • TÜM YILLAR","cycleTag":"OTO DÖNGÜ • TÜM YILLAR","leap":"ARTIK YIL","days":"GÜN","hours":"SAAT","mins":"DAKİKA","secs":"SANİYE","dayUnit":"g","progressCurrent":"{y} YILI İLERLEMESİ","progressRange":"İLERLEME {from} → {to}","allYearsHeading":"TÜM YILLAR • CANLI GERİ SAYIM","autoBtn":"GELECEK","cycleBtn":"DÖNGÜ","customBtn":"ÖZELLEŞTİR","yearPh":"Yıl","nextBadge":"SONRAKİ","dirVert":"DİKEY","dirHoriz":"YATAY","dirRev":"TERS","tabView":"GÖRÜNÜM","tabOrient":"YÖN","tabStyle":"STİL","tabExtra":"DİĞER","lblLang":"DİL (43 DİL)","lblFeedbackSec":"GERİ BİLDİRİM","fbBtn":"BİLDİR","fbTitle":"GERİ BİLDİRİM • NOIRSUITE","fbSend":"E-POSTA GÖNDER","fbCopy":"KOPYALA","yearsDockBtn":"YILLAR","hideYearsBtn":"GİZLE","showYearsBtn":"YILLARI GÖSTER","togWakeLock":"Ekranı Açık Tut","zenFallbackToast":"Zen tam ekran modu açıldı","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"pl":{"name":"Polski","locale":"pl-PL","rtl":false,"autoTag":"AUTO • WSZYSTKIE LATA","cycleTag":"AUTO-CYKL • WSZYSTKIE LATA","leap":"PRZESTĘPNY","days":"DNI","hours":"GODZ","mins":"MIN","secs":"SEK","dayUnit":"d","progressCurrent":"POSTĘP ROKU {y}","progressRange":"POSTĘP {from} → {to}","allYearsHeading":"WSZYSTKIE LATA • NA ŻYWO","autoBtn":"NASTĘPNY","cycleBtn":"CYKL","customBtn":"USTAW.","yearPh":"Rok","nextBadge":"NAST.","dirVert":"PION","dirHoriz":"POZIOM","dirRev":"ODWRÓĆ","fbBtn":"OPINIA","fbTitle":"WYŚLIJ OPINIĘ • NOIRSUITE","fbSend":"WYŚLIJ EMAIL","fbCopy":"KOPIUJ EMAIL","yearsDockBtn":"LATA","hideYearsBtn":"UKRYJ","showYearsBtn":"POKAŻ LATA","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"nl":{"name":"Nederlands","locale":"nl-NL","rtl":false,"autoTag":"AUTO • ALLE JAREN","cycleTag":"AUTO-CYCLUS • ALLE JAREN","leap":"SCHRIKKELJAAR","days":"DAGEN","hours":"UUR","mins":"MIN","secs":"SEC","dayUnit":"d","progressCurrent":"VOORTGANG {y}","progressRange":"VOORTGANG {from} → {to}","allYearsHeading":"ALLE JAREN • LIVE","autoBtn":"VOLGEND","cycleBtn":"CYCLUS","customBtn":"AANPASSEN","yearPh":"Jaar","nextBadge":"VOLG.","dirVert":"VERT.","dirHoriz":"HORIZ.","dirRev":"OMKEREN","fbBtn":"FEEDBACK","fbTitle":"FEEDBACK STUREN • NOIRSUITE","fbSend":"MAIL STUREN","fbCopy":"KOPIEER MAIL","yearsDockBtn":"JAREN","hideYearsBtn":"VERBERG","showYearsBtn":"TOON JAREN","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"sv":{"name":"Svenska","locale":"sv-SE","rtl":false,"autoTag":"AUTO • ALLA ÅR","cycleTag":"AUTO-CYKEL • ALLA ÅR","leap":"SKOTTÅR","days":"DAGAR","hours":"TIM","mins":"MIN","secs":"SEK","dayUnit":"d","progressCurrent":"ÅR {y} FRAMSTEG","progressRange":"FRAMSTEG {from} → {to}","allYearsHeading":"ALLA ÅR • DIREKT","autoBtn":"NÄSTA ÅR","cycleBtn":"CYKEL","customBtn":"ANPASSA","yearPh":"År","nextBadge":"NÄSTA","dirVert":"VERT.","dirHoriz":"HORIS.","dirRev":"VÄND","fbBtn":"FEEDBACK","fbTitle":"SKICKA FEEDBACK • NOIRSUITE","fbSend":"SKICKA MEJL","fbCopy":"KOPIERA","yearsDockBtn":"ÅR","hideYearsBtn":"DÖLJ","showYearsBtn":"VISA ÅR","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"no":{"name":"Norsk","locale":"nb-NO","rtl":false,"autoTag":"AUTO • ALLE ÅR","cycleTag":"AUTO-SYKLUS • ALLE ÅR","leap":"SKUDDÅR","days":"DAGER","hours":"TIMER","mins":"MIN","secs":"SEK","dayUnit":"d","progressCurrent":"FREMDRIFT {y}","progressRange":"FREMDRIFT {from} → {to}","allYearsHeading":"ALLE ÅR • DIREKTE","autoBtn":"NESTE ÅR","cycleBtn":"SYKLUS","customBtn":"TILPASS","yearPh":"År","nextBadge":"NESTE","dirVert":"VERT.","dirHoriz":"HORIS.","dirRev":"SNU","fbBtn":"TILBAKEM.","fbTitle":"SEND TILBAKEMELDING • NOIRSUITE","fbSend":"SEND E-POST","fbCopy":"KOPIER","yearsDockBtn":"ÅR","hideYearsBtn":"SKJUL","showYearsBtn":"VIS ÅR","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"da":{"name":"Dansk","locale":"da-DK","rtl":false,"autoTag":"AUTO • ALLE ÅR","cycleTag":"AUTO-CYKLUS • ALLE ÅR","leap":"SKUDÅR","days":"DAGE","hours":"TIMER","mins":"MIN","secs":"SEK","dayUnit":"d","progressCurrent":"FREMSKRIDT {y}","progressRange":"FREMSKRIDT {from} → {to}","allYearsHeading":"ALLE ÅR • LIVE","autoBtn":"NÆSTE ÅR","cycleBtn":"CYKLUS","customBtn":"TILPAS","yearPh":"År","nextBadge":"NÆSTE","dirVert":"LODRET","dirHoriz":"VANDRET","dirRev":"VEND","fbBtn":"FEEDBACK","fbTitle":"SEND FEEDBACK • NOIRSUITE","fbSend":"SEND MAIL","fbCopy":"KOPIÉR","yearsDockBtn":"ÅR","hideYearsBtn":"SKJUL","showYearsBtn":"VIS ÅR","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"fi":{"name":"Suomi","locale":"fi-FI","rtl":false,"autoTag":"AUTO • KAIKKI VUODET","cycleTag":"AUTOMAATTIKIERTO • KAIKKI VUODET","leap":"KARKAUSVUOSI","days":"PÄIVÄÄ","hours":"TUNTIA","mins":"MIN","secs":"SEK","dayUnit":"pv","progressCurrent":"VUODEN {y} EDISTYMINEN","progressRange":"EDISTYMINEN {from} → {to}","allYearsHeading":"KAIKKI VUODET • LIVE","autoBtn":"SEURAAVA","cycleBtn":"KIERTO","customBtn":"MUOKKAA","yearPh":"Vuosi","nextBadge":"SEUR.","dirVert":"PYSTY","dirHoriz":"VAAKA","dirRev":"KÄÄNNÄ","fbBtn":"PALAUTE","fbTitle":"LÄHETÄ PALAUTETTA • NOIRSUITE","fbSend":"LÄHETÄ SÄHKÖPOSTI","fbCopy":"KOPIOI","yearsDockBtn":"VUODET","hideYearsBtn":"PIILOTA","showYearsBtn":"NÄYTÄ VUODET","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"cs":{"name":"Čeština","locale":"cs-CZ","rtl":false,"autoTag":"AUTO • VŠECHNY ROKY","cycleTag":"AUTO-CYKLUS • VŠECHNY ROKY","leap":"PŘESTUPNÝ","days":"DNÍ","hours":"HOD","mins":"MIN","secs":"SEK","dayUnit":"d","progressCurrent":"PRŮBĚH ROKU {y}","progressRange":"PRŮBĚH {from} → {to}","allYearsHeading":"VŠECHNY ROKY • ŽIVĚ","autoBtn":"DALŠÍ ROK","cycleBtn":"CYKLUS","customBtn":"UPRAVIT","yearPh":"Rok","nextBadge":"DALŠÍ","dirVert":"SVISLE","dirHoriz":"VODOR.","dirRev":"OBRÁTIT","fbBtn":"ZPĚTNÁ V.","fbTitle":"ODESLAT ZPĚTNOU VAZBU • NOIRSUITE","fbSend":"ODESLAT E-MAIL","fbCopy":"KOPÍROVAŤ","yearsDockBtn":"ROKY","hideYearsBtn":"SKRÝT","showYearsBtn":"ZOBRAZIT ROKY","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"hu":{"name":"Magyar","locale":"hu-HU","rtl":false,"autoTag":"AUTO • MINDEN ÉV","cycleTag":"AUTO-CIKLUS • MINDEN ÉV","leap":"SZÖKŐÉV","days":"NAP","hours":"ÓRA","mins":"PERC","secs":"MP","dayUnit":"n","progressCurrent":"{y}. ÉV HALADÁSA","progressRange":"HALADÁS {from} → {to}","allYearsHeading":"MINDEN ÉV • ÉLŐ VISSZASZÁMLÁLÁS","autoBtn":"KÖV. ÉV","cycleBtn":"CIKLUS","customBtn":"TESTRESZ.","yearPh":"Év","nextBadge":"KÖV.","dirVert":"FÜGG.","dirHoriz":"VÍZSZ.","dirRev":"FORD.","fbBtn":"VISSZAJ.","fbTitle":"VISSZAJELZÉS • NOIRSUITE","fbSend":"E-MAIL KÜLDÉSE","fbCopy":"MÁSOLÁS","yearsDockBtn":"ÉVEK","hideYearsBtn":"REJTÉS","showYearsBtn":"ÉVEK MEGJELENÍTÉSE","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"ro":{"name":"Română","locale":"ro-RO","rtl":false,"autoTag":"AUTO • TOȚI ANII","cycleTag":"CICLU AUTO • TOȚI ANII","leap":"AN BISECT","days":"ZILE","hours":"ORE","mins":"MIN","secs":"SEC","dayUnit":"z","progressCurrent":"PROGRES ANUL {y}","progressRange":"PROGRES {from} → {to}","allYearsHeading":"TOȚI ANII • LIVE","autoBtn":"AN VIITOR","cycleBtn":"CICLU","customBtn":"SETĂRI","yearPh":"An","nextBadge":"URM.","dirVert":"VERT.","dirHoriz":"ORIZ.","dirRev":"INV.","fbBtn":"FEEDBACK","fbTitle":"TRIMITE FEEDBACK • NOIRSUITE","fbSend":"TRIMITE EMAIL","fbCopy":"COPIAZĂ","yearsDockBtn":"ANI","hideYearsBtn":"ASCUNDE","showYearsBtn":"ARATĂ ANII","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"el":{"name":"Ελληνικά","locale":"el-GR","rtl":false,"autoTag":"ΑΥΤΟΜΑΤΟ • ΟΛΑ ΤΑ ΕΤΗ","cycleTag":"ΑΥΤΟΜΑΤΟΣ ΚΥΚΛΟΣ • ΟΛΑ ΤΑ ΕΤΗ","leap":"ΔΙΣΕΚΤΟ","days":"ΗΜΕΡΕΣ","hours":"ΩΡΕΣ","mins":"ΛΕΠΤΑ","secs":"ΔΕΥΤ","dayUnit":"η","progressCurrent":"ΠΡΟΟΔΟΣ ΕΤΟΥΣ {y}","progressRange":"ΠΡΟΟΔΟΣ {from} → {to}","allYearsHeading":"ΟΛΑ ΤΑ ΕΤΗ • ΖΩΝΤΑΝΑ","autoBtn":"ΕΠΟΜΕΝΟ","cycleBtn":"ΚΥΚΛΟΣ","customBtn":"ΡΥΘΜΙΣΗ","yearPh":"Έτος","nextBadge":"ΕΠΟΜ.","dirVert":"ΚΑΘΕΤΟ","dirHoriz":"ΟΡΙΖ.","dirRev":"ΑΝΤΙΣΤΡ.","fbBtn":"ΣΧΟΛΙΑ","fbTitle":"ΑΠΟΣΤΟΛΗ ΣΧΟΛΙΩΝ • NOIRSUITE","fbSend":"ΑΠΟΣΤΟΛΗ EMAIL","fbCopy":"ΑΝΤΙΓΡΑΦΗ","yearsDockBtn":"ΕΤΗ","hideYearsBtn":"ΑΠΟΚΡ.","showYearsBtn":"ΕΜΦΑΝΙΣΗ ΕΤΩΝ","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"uk":{"name":"Українська","locale":"uk-UA","rtl":false,"autoTag":"АВТО • УСІ РОКИ","cycleTag":"АВТОЦИКЛ • УСІ РОКИ","leap":"ВИСОКОСНИЙ","days":"ДНІВ","hours":"ГОД","mins":"ХВ","secs":"СЕК","dayUnit":"д","progressCurrent":"ПРОГРЕС {y} РОКУ","progressRange":"ПРОГРЕС {from} → {to}","allYearsHeading":"УСІ РОКИ • НАЖИВО","autoBtn":"НАСТ. РІК","cycleBtn":"ЦИКЛ","customBtn":"НАЛАШТ.","yearPh":"Рік","nextBadge":"НАСТ.","dirVert":"ВЕРТ.","dirHoriz":"ГОРИЗ.","dirRev":"ЗВОРОТ.","fbBtn":"ВІДГУК","fbTitle":"НАДІСЛАТИ ВІДГУК • NOIRSUITE","fbSend":"НАДІСЛАТИ","fbCopy":"КОПІЮВАТИ","yearsDockBtn":"РОКИ","hideYearsBtn":"СХОВАТИ","showYearsBtn":"ПОКАЗАТИ РОКИ","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"km":{"name":"ភាសាខ្មែរ","locale":"km-KH","rtl":false,"autoTag":"ស្វ័យប្រវត្តិ • គ្រប់ឆ្នាំ","cycleTag":"ប្តូរស្វ័យប្រវត្តិ • គ្រប់ឆ្នាំ","leap":"ឆ្នាំបង្គ្រប់","days":"ថ្ងៃ","hours":"ម៉ោង","mins":"នាទី","secs":"វិនាទី","dayUnit":"ថ្ងៃ","progressCurrent":"វឌ្ឍនភាពឆ្នាំ {y}","progressRange":"វឌ្ឍនភាព {from} → {to}","allYearsHeading":"គ្រប់ឆ្នាំ • រាប់ថយក្រោយផ្ទាល់","autoBtn":"ឆ្នាំក្រោយ","cycleBtn":"ប្តូរឆ្នាំ","customBtn":"កំណត់","yearPh":"ឆ្នាំ","nextBadge":"ក្រោយ","dirVert":"បញ្ឈរ","dirHoriz":"ផ្តេក","dirRev":"បញ្ច្រាស","fbBtn":"មតិកែលម្អ","fbTitle":"ផ្ញើមតិកែលម្អ • NOIRSUITE","fbSend":"ផ្ញើអ៊ីមែល","fbCopy":"ចម្លងអ៊ីមែល","yearsDockBtn":"ឆ្នាំ","hideYearsBtn":"លាក់","showYearsBtn":"បង្ហាញឆ្នាំ","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"lo":{"name":"ລາວ","locale":"lo-LA","rtl":false,"autoTag":"ອັດຕະໂນມັດ • ທຸກປີ","cycleTag":"ປ່ຽນອັດຕະໂນມັດ • ທຸກປີ","leap":"ປີອະທິກະສຸລະທິນ","days":"ມື້","hours":"ຊົ່ວໂມງ","mins":"ນາທີ","secs":"ວິນາທີ","dayUnit":"ມື້","progressCurrent":"ຄວາມຄືບໜ້າປີ {y}","progressRange":"ຄວາມຄືບໜ້າ {from} → {to}","allYearsHeading":"ທຸກປີ • ນັບຖອຍຫຼັງສົດ","autoBtn":"ປີໜ້າ","cycleBtn":"ປ່ຽນປີ","customBtn":"ປັບແຕ່ງ","yearPh":"ປີ","nextBadge":"ປີໜ້າ","dirVert":"ແນວຕັ້ງ","dirHoriz":"ແນວນອນ","dirRev":"ປີ້ນ","fbBtn":"ຄຳເຫັນ","fbTitle":"ສົ່ງຄຳເຫັນ • NOIRSUITE","fbSend":"ສົ່ງອີເມວ","fbCopy":"ສຳເນົາອີເມວ","yearsDockBtn":"ປີ","hideYearsBtn":"ເຊື່ອງ","showYearsBtn":"ສະແດງປີ","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"ca":{"name":"Català","locale":"ca-ES","rtl":false,"autoTag":"AUTO • TOTS ELS ANYS","cycleTag":"CICLE AUTO • TOTS ELS ANYS","leap":"DE TRASPÀS","days":"DIES","hours":"HORES","mins":"MIN","secs":"SEG","dayUnit":"d","progressCurrent":"PROGRÉS DE {y}","progressRange":"PROGRÉS {from} → {to}","allYearsHeading":"TOTS ELS ANYS • EN DIRECTE","autoBtn":"ANY SEG.","cycleBtn":"CICLE","customBtn":"AJUSTOS","yearPh":"Any","nextBadge":"SEG.","dirVert":"VERT.","dirHoriz":"HORITZ.","dirRev":"INV.","fbBtn":"OPINIÓ","fbTitle":"ENVIAR OPINIÓ • NOIRSUITE","fbSend":"ENVIAR CORREU","fbCopy":"COPIAR","yearsDockBtn":"ANYS","hideYearsBtn":"AMAGA","showYearsBtn":"MOSTRA ANYS","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"sk":{"name":"Slovenčina","locale":"sk-SK","rtl":false,"autoTag":"AUTO • VŠETKY ROKY","cycleTag":"AUTO-CYKLUS • VŠETKY ROKY","leap":"PRIESTUPNÝ","days":"DNÍ","hours":"HOD","mins":"MIN","secs":"SEK","dayUnit":"d","progressCurrent":"PRIEBEH ROKA {y}","progressRange":"PRIEBEH {from} → {to}","allYearsHeading":"VŠETKY ROKY • NAŽIVO","autoBtn":"ĎALŠÍ ROK","cycleBtn":"CYKLUS","customBtn":"UPRAVIŤ","yearPh":"Rok","nextBadge":"ĎALŠÍ","dirVert":"ZVISLE","dirHoriz":"VODOR.","dirRev":"OBRÁTIŤ","fbBtn":"SPÄTNÁ V.","fbTitle":"ODOSLAŤ SPÄTNÚ VÄZBU • NOIRSUITE","fbSend":"ODOSLAŤ E-MAIL","fbCopy":"KOPÍROVAŤ","yearsDockBtn":"ROKY","hideYearsBtn":"SKRYŤ","showYearsBtn":"ZOBRAZIŤ ROKY","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"hr":{"name":"Hrvatski","locale":"hr-HR","rtl":false,"autoTag":"AUTO • SVE GODINE","cycleTag":"AUTO-CIKLUS • SVE GODINE","leap":"PRIJESTUPNA","days":"DANA","hours":"SATI","mins":"MIN","secs":"SEK","dayUnit":"d","progressCurrent":"NAPREDAK {y}.","progressRange":"NAPREDAK {from} → {to}","allYearsHeading":"SVE GODINE • UŽIVO","autoBtn":"SLJEDEĆA","cycleBtn":"CIKLUS","customBtn":"PRILAGODI","yearPh":"Godina","nextBadge":"SLJED.","dirVert":"OKOMITO","dirHoriz":"VODOR.","dirRev":"OKRENI","fbBtn":"POVRATNA","fbTitle":"POŠALJI POVRATNU • NOIRSUITE","fbSend":"POŠALJI EMAIL","fbCopy":"KOPIRAJ","yearsDockBtn":"GODINE","hideYearsBtn":"SAKRIJ","showYearsBtn":"PRIKAŽI GODINE","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"bg":{"name":"Български","locale":"bg-BG","rtl":false,"autoTag":"АВТО • ВСИЧКИ ГОДИНИ","cycleTag":"АВТОЦИКЪЛ • ВСИЧКИ ГОДИНИ","leap":"ВИСОКОСНА","days":"ДНИ","hours":"ЧАСА","mins":"МИН","secs":"СЕК","dayUnit":"д","progressCurrent":"НАПРЕДЪК {y}","progressRange":"НАПРЕДЪК {from} → {to}","allYearsHeading":"ВСИЧКИ ГОДИНИ • НА ЖИВО","autoBtn":"СЛЕДВАЩА","cycleBtn":"ЦИКЪЛ","customBtn":"НАСТР.","yearPh":"Година","nextBadge":"СЛЕДВ.","dirVert":"ВЕРТ.","dirHoriz":"ХОРИЗ.","dirRev":"ОБЪРНИ","fbBtn":"ОТЗИВ","fbTitle":"ИЗПРАТИ ОТЗИВ • NOIRSUITE","fbSend":"ИЗПРАТИ ИМЕЙЛ","fbCopy":"КОПИРАЙ","yearsDockBtn":"ГОДИНИ","hideYearsBtn":"СКРИЙ","showYearsBtn":"ПОКАЖИ ГОДИНИ","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"sr":{"name":"Српски","locale":"sr-RS","rtl":false,"autoTag":"АУТО • СВЕ ГОДИНЕ","cycleTag":"АУТО-ЦИКЛУС • СВЕ ГОДИНЕ","leap":"ПРЕСТУПНА","days":"ДАНА","hours":"САТИ","mins":"МИН","secs":"СЕК","dayUnit":"д","progressCurrent":"НАПРЕДАК {y}.","progressRange":"НАПРЕДАК {from} → {to}","allYearsHeading":"СВЕ ГОДИНЕ • УЖИВО","autoBtn":"СЛЕДЕЋА","cycleBtn":"ЦИКЛУС","customBtn":"ПОДЕСИ","yearPh":"Година","nextBadge":"СЛЕД.","dirVert":"ВЕРТ.","dirHoriz":"ХОРИЗ.","dirRev":"ОБРНИ","fbBtn":"ПОРУКА","fbTitle":"ПОШАЉИ ПОРУКУ • NOIRSUITE","fbSend":"ПОШАЉИ МЕЈЛ","fbCopy":"КОПИРАЈ","yearsDockBtn":"ГОДИНЕ","hideYearsBtn":"САКРИЈ","showYearsBtn":"ПРИКАЖИ ГОДИНЕ","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"sw":{"name":"Kiswahili","locale":"sw-KE","rtl":false,"autoTag":"OTOMATIKI • MIAKA YOTE","cycleTag":"MZUNGUKO • MIAKA YOTE","leap":"MWAKA MREFU","days":"SIKU","hours":"SAA","mins":"DAKIKA","secs":"SEKUNDE","dayUnit":"s","progressCurrent":"MAENDELEO {y}","progressRange":"MAENDELEO {from} → {to}","allYearsHeading":"MIAKA YOTE • MOJA KWA MOJA","autoBtn":"UJAO","cycleBtn":"ZUNGUKA","customBtn":"REKEBISHA","yearPh":"Mwaka","nextBadge":"UJAO","dirVert":"WIMA","dirHoriz":"MLALO","dirRev":"GEUZA","fbBtn":"MAONI","fbTitle":"TUMA MAONI • NOIRSUITE","fbSend":"TUMA BARUAPEPE","fbCopy":"NAKILI","yearsDockBtn":"MIAKA","hideYearsBtn":"FICHA","showYearsBtn":"ONYESHA MIAKA","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."},"ta":{"name":"தமிழ்","locale":"ta-IN","rtl":false,"autoTag":"தானியங்கி • அனைத்து ஆண்டுகள்","cycleTag":"சுழற்சி • அனைத்து ஆண்டுகள்","leap":"லீப் ஆண்டு","days":"நாட்கள்","hours":"மணி","mins":"நிமிடம்","secs":"வினாடி","dayUnit":"நா","progressCurrent":"{y} முன்னேற்றம்","progressRange":"முன்னேற்றம் {from} → {to}","allYearsHeading":"அனைத்து ஆண்டுகள் • நேரலை","autoBtn":"அடுத்தது","cycleBtn":"சுழற்சி","customBtn":"அமைப்பு","yearPh":"ஆண்டு","nextBadge":"அடுத்த","dirVert":"செங்குத்து","dirHoriz":"கிடைமட்டம்","dirRev":"தலைகீழ்","fbBtn":"கருத்து","fbTitle":"கருத்து அனுப்ப • NOIRSUITE","fbSend":"மின்னஞ்சல்","fbCopy":"நகலெடு","yearsDockBtn":"ஆண்டுகள்","hideYearsBtn":"மறை","showYearsBtn":"ஆண்டுகளைக் காட்டு","togWakeLock":"Keep Screen Awake (Wake Lock)","zenFallbackToast":"Switched to clean Zen fullscreen","togAutoFx":"Auto New Year Fireworks","btnTestNewYear":"TEST NEW YEAR (5s)","stopShowBtn":"STOP","celebrateBanner":"HAPPY NEW YEAR {y}","celebrateEventBanner":"EVENT TIME REACHED!","testPreviewToast":"Simulating 5s to New Year..."}};
 
       function getPack(code) {
         const base = LANG_PACKS.en;
@@ -2655,6 +2740,7 @@
           happyNewYear: (y, next) => fmtTpl(p.happyNewYear, { y, next }),
           elapsedPast: (y, d) => fmtTpl(p.elapsedPast, { y, d }),
           elapsedEvent: (d) => fmtTpl(p.elapsedEvent, { d }),
+          celebrateBanner: (y) => fmtTpl(p.celebrateBanner, { y }),
           focusNames: {
             full: p.focusFull,
             "year-only": p.focusYear,
@@ -2752,6 +2838,11 @@
         togSound: $("togSound"),
         togBurnIn: $("togBurnIn"),
         togWakeLock: $("togWakeLock"),
+        togAutoFx: $("togAutoFx"),
+        btnTestNewYear: $("btnTestNewYear"),
+        celebrateBar: $("celebrateBar"),
+        celebrateText: $("celebrateText"),
+        btnStopShow: $("btnStopShow"),
         drawerHandle: $("drawerHandle"),
         drawerHead: $("drawerHead"),
         btnLangQuick: $("btnLangQuick"),
@@ -2777,7 +2868,12 @@
       let cycleIndex = 0;
       let cycleStartedAt = performance.now();
       let lastCelebratedYear = null;
+      let prevSystemYear = new Date().getFullYear();
+      let prevCustomDiff = null;
       let lastTickSecond = -1;
+      let previewEndPerf = 0;
+      let previewTargetYear = null;
+      let previewLastSec = -1;
       let tempError = "";
       let builtForBaseYear = null;
       let featuredYears = [];
@@ -3104,6 +3200,7 @@
         els.togSound.classList.toggle("on", !!cfg.soundOn);
         els.togBurnIn.classList.toggle("on", !!cfg.oledShift);
         if (els.togWakeLock) els.togWakeLock.classList.toggle("on", !!cfg.wakeLock);
+        if (els.togAutoFx) els.togAutoFx.classList.toggle("on", !!cfg.autoFireworks);
         syncWakeLock();
 
         buildLiveGrid(new Date().getFullYear());
@@ -3308,14 +3405,36 @@
           targetYear = targetDate.getFullYear();
         }
 
-        const diff = targetDate.getTime() - now.getTime();
+        const realDiff = targetDate.getTime() - now.getTime();
+        let diff = realDiff;
+        let isPreviewing = false;
+
+        if (previewEndPerf > 0) {
+          const rem = previewEndPerf - perfNow;
+          if (rem <= 0) {
+            const celebYr = previewTargetYear || (curYear + 1);
+            previewEndPerf = 0;
+            previewTargetYear = null;
+            previewLastSec = -1;
+            startNewYearShow(celebYr, 26000, false);
+          } else {
+            isPreviewing = true;
+            diff = rem;
+            targetYear = previewTargetYear || (curYear + 1);
+            const pSec = Math.ceil(rem / 1000);
+            if (pSec !== previewLastSec) {
+              previewLastSec = pSec;
+              if (cfg.soundOn) playTone(920, 0.045, 0.05);
+            }
+          }
+        }
 
         els.liveClock.textContent =
           `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} • ` +
           `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${curYear}`;
 
         els.yearTitle.textContent = targetYear;
-        if (hasCustomEvent) {
+        if (hasCustomEvent && !isPreviewing) {
           els.targetLine.textContent =
             `${pad(targetDate.getHours())}:${pad(targetDate.getMinutes())}:00 • ` +
             `${pad(targetDate.getDate())}/${pad(targetDate.getMonth() + 1)}/${targetYear}`;
@@ -3329,17 +3448,25 @@
 
         els.btnPrevYear.disabled = !hasCustomEvent && targetYear <= curYear + 1;
 
-        // Midnight auto celebration
+        // Automatic New Year Midnight Transition Detection (23:59:59 -> 00:00:00)
         const startOfYear = makeJan1(curYear);
         const sinceMidnight = now.getTime() - startOfYear.getTime();
-        if (sinceMidnight >= 0 && sinceMidnight < 12000 && lastCelebratedYear !== curYear) {
+        const yearRolledOver = curYear > prevSystemYear;
+        prevSystemYear = curYear;
+
+        if (cfg.autoFireworks && (yearRolledOver || (sinceMidnight >= 0 && sinceMidnight < 60000)) && lastCelebratedYear !== curYear) {
           lastCelebratedYear = curYear;
-          triggerFireworks(10);
-          if (cfg.soundOn) {
-            playTone(523.25, 0.25, 0.08);
-            setTimeout(() => playTone(659.25, 0.25, 0.08), 160);
-            setTimeout(() => playTone(783.99, 0.45, 0.09), 320);
+          startNewYearShow(curYear, 30000, false);
+        }
+
+        // Automatic Custom Event Countdown Zero Transition Detection
+        if (hasCustomEvent && !isPreviewing) {
+          if (prevCustomDiff !== null && prevCustomDiff > 0 && realDiff <= 0 && cfg.autoFireworks) {
+            startNewYearShow(targetYear, 20000, true);
           }
+          prevCustomDiff = realDiff;
+        } else {
+          prevCustomDiff = null;
         }
 
         const absMs = Math.abs(diff);
@@ -3356,11 +3483,14 @@
         els.valSecs.textContent = pad(secs);
         if (cfg.showMs) els.valMs.textContent = pad(ms, 3);
 
-        // Progress Bar synced with targetYear or custom event
+        // Progress Bar synced with targetYear, custom event, or 5s preview
         if (cfg.showProgress) {
           let pct = 0;
           let label = "";
-          if (hasCustomEvent) {
+          if (isPreviewing) {
+            pct = Math.min(100, Math.max(0, 100 - (diff / 5000) * 0.01));
+            label = t.progressRange(targetYear - 1, targetYear);
+          } else if (hasCustomEvent) {
             const spanMs = targetDate.getTime() - startOfYear.getTime();
             pct = diff <= 0 ? 100 : (spanMs > 0 ? Math.min(100, Math.max(0, ((now.getTime() - startOfYear.getTime()) / spanMs) * 100)) : 0);
             label = t.progressEvent(`${pad(targetDate.getDate())}/${pad(targetDate.getMonth() + 1)}/${targetYear}`);
@@ -3383,11 +3513,15 @@
 
         if (tempError) {
           els.statusBanner.textContent = tempError;
-        } else if (diff < 0) {
+        } else if (showActive) {
+          els.statusBanner.textContent = showIsEvent
+            ? t.celebrateEventBanner
+            : t.happyNewYear(showYearLabel, showYearLabel + 1);
+        } else if (diff < 0 && !isPreviewing) {
           els.statusBanner.textContent = hasCustomEvent
             ? t.elapsedEvent(fmtNum(days))
             : t.elapsedPast(targetYear, fmtNum(days));
-        } else if (sinceMidnight >= 0 && sinceMidnight < 12000 && !hasCustomEvent) {
+        } else if (sinceMidnight >= 0 && sinceMidnight < 60000 && !hasCustomEvent && !isPreviewing) {
           els.statusBanner.textContent = t.happyNewYear(curYear, curYear + 1);
         } else {
           els.statusBanner.textContent = "";
@@ -3412,10 +3546,18 @@
         requestAnimationFrame(tick);
       }
 
-      // Fireworks Canvas
+      // Fireworks Canvas — Rockets, Multi-Pattern Bursts & Automatic New Year Show
       const canvas = $("fxCanvas");
       const ctx = canvas.getContext("2d");
+      let rockets = [];
       let particles = [];
+      let flashes = [];
+      let showActive = false;
+      let showIsEvent = false;
+      let showYearLabel = new Date().getFullYear() + 1;
+      let showEndTime = 0;
+      let showLoopTimer = null;
+      let showFinaleFired = false;
 
       function resizeCanvas() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -3426,56 +3568,420 @@
       window.addEventListener("resize", resizeCanvas);
       resizeCanvas();
 
-      function spawnBurst(x, y) {
+      function playFireworkBoom() {
+        if (!cfg.soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const nowA = audioCtx.currentTime;
+          // Deep soft boom + airy crackle using synthesized noise
+          const len = Math.floor(audioCtx.sampleRate * 0.28);
+          const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(340 + Math.random() * 260, nowA);
+          filter.frequency.exponentialRampToValueAtTime(70, nowA + 0.26);
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.09, nowA);
+          g.gain.exponentialRampToValueAtTime(0.0001, nowA + 0.27);
+          src.connect(filter);
+          filter.connect(g);
+          g.connect(audioCtx.destination);
+          src.start(nowA);
+        } catch {}
+      }
+
+      function playNewYearChime() {
+        if (!cfg.soundOn) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, idx) => {
+          setTimeout(() => playTone(f, 0.36, 0.065), idx * 145);
+        });
+      }
+
+      function getFireworkPalette() {
         const light = isLightActive();
-        const baseColor = cfg.accent === "mono" ? (light ? "#0a0a0c" : "#ffffff") : cfg.accent;
-        const palette = [baseColor, light ? "#52525b" : "#e4e4e7", "#fbbf24"];
-        const color = palette[Math.floor(Math.random() * palette.length)];
-        for (let i = 0; i < 44; i++) {
-          const angle = (Math.PI * 2 * i) / 44 + (Math.random() - 0.5) * 0.14;
-          const speed = 1.6 + Math.random() * 4.4;
-          particles.push({
-            x,
-            y,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            alpha: 1,
-            decay: 0.013 + Math.random() * 0.015,
-            size: 1.5 + Math.random() * 1.8,
-            color
-          });
+        const darkPalettes = [
+          ["#fbbf24", "#fef08a", "#ffffff"],
+          ["#38bdf8", "#a5f3fc", "#ffffff"],
+          ["#f472b6", "#fbcfe8", "#fbbf24"],
+          ["#34d399", "#a7f3d0", "#fef08a"],
+          ["#a78bfa", "#ddd6fe", "#38bdf8"],
+          ["#fb7185", "#fda4af", "#fbbf24"]
+        ];
+        const lightPalettes = [
+          ["#d97706", "#f59e0b", "#b45309"],
+          ["#0284c7", "#2563eb", "#0ea5e9"],
+          ["#e11d48", "#db2777", "#f59e0b"],
+          ["#059669", "#0d9488", "#d97706"],
+          ["#7c3aed", "#9333ea", "#0284c7"],
+          ["#ea580c", "#dc2626", "#ca8a04"]
+        ];
+        const list = light ? lightPalettes : darkPalettes;
+        if (cfg.accent !== "mono" && Math.random() < 0.35) {
+          return [cfg.accent, light ? "#d97706" : "#ffffff", light ? "#e11d48" : "#fbbf24"];
+        }
+        return list[Math.floor(Math.random() * list.length)];
+      }
+
+      function spawnBurst(x, y, styleOverride = null) {
+        const pal = getFireworkPalette();
+        const styles = ["chrysanthemum", "doubleRing", "willow", "crackle", "palm"];
+        const style = styleOverride || styles[Math.floor(Math.random() * styles.length)];
+        const primary = pal[0];
+        const secondary = pal[1];
+        const highlight = pal[2];
+
+        // Soft explosion flash halo
+        flashes.push({ x, y, r: 16, maxR: style === "willow" ? 130 : 95, alpha: isLightActive() ? 0.22 : 0.34, color: primary });
+        playFireworkBoom();
+
+        if (style === "chrysanthemum") {
+          const count = 68;
+          for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.1;
+            const speed = 2.0 + Math.random() * 5.2;
+            particles.push({
+              x, y, px: x, py: y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              alpha: 1,
+              decay: 0.011 + Math.random() * 0.012,
+              drag: 0.968,
+              gravity: 0.048,
+              size: 1.6 + Math.random() * 1.4,
+              color: i % 3 === 0 ? highlight : primary,
+              strobe: false,
+              age: 0
+            });
+          }
+        } else if (style === "doubleRing") {
+          const outer = 46;
+          const inner = 26;
+          for (let i = 0; i < outer; i++) {
+            const a = (Math.PI * 2 * i) / outer;
+            const sp = 4.5 + (Math.random() - 0.5) * 0.45;
+            particles.push({
+              x, y, px: x, py: y,
+              vx: Math.cos(a) * sp,
+              vy: Math.sin(a) * sp,
+              alpha: 1,
+              decay: 0.012 + Math.random() * 0.008,
+              drag: 0.972,
+              gravity: 0.04,
+              size: 2.0,
+              color: primary,
+              strobe: false,
+              age: 0
+            });
+          }
+          for (let i = 0; i < inner; i++) {
+            const a = (Math.PI * 2 * i) / inner + 0.12;
+            const sp = 2.4 + (Math.random() - 0.5) * 0.35;
+            particles.push({
+              x, y, px: x, py: y,
+              vx: Math.cos(a) * sp,
+              vy: Math.sin(a) * sp,
+              alpha: 1,
+              decay: 0.014 + Math.random() * 0.009,
+              drag: 0.97,
+              gravity: 0.036,
+              size: 1.8,
+              color: secondary,
+              strobe: true,
+              age: 0
+            });
+          }
+        } else if (style === "willow") {
+          const count = 56;
+          const goldColor = isLightActive() ? "#d97706" : "#fbbf24";
+          const tipColor = isLightActive() ? "#f59e0b" : "#fef08a";
+          for (let i = 0; i < count; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const sp = 1.4 + Math.random() * 4.4;
+            particles.push({
+              x, y, px: x, py: y,
+              vx: Math.cos(a) * sp,
+              vy: Math.sin(a) * sp - 0.6,
+              alpha: 1,
+              decay: 0.0068 + Math.random() * 0.0055,
+              drag: 0.952,
+              gravity: 0.068,
+              size: 1.7 + Math.random() * 0.9,
+              color: i % 4 === 0 ? tipColor : goldColor,
+              strobe: true,
+              age: Math.random() * 10
+            });
+          }
+        } else if (style === "crackle") {
+          const count = 64;
+          for (let i = 0; i < count; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const sp = 1.5 + Math.random() * 5.6;
+            particles.push({
+              x, y, px: x, py: y,
+              vx: Math.cos(a) * sp,
+              vy: Math.sin(a) * sp,
+              alpha: 1,
+              decay: 0.013 + Math.random() * 0.014,
+              drag: 0.964,
+              gravity: 0.052,
+              size: 1.5 + Math.random() * 1.4,
+              color: pal[i % pal.length],
+              strobe: true,
+              age: Math.random() * 14
+            });
+          }
+        } else {
+          // Palm / Comet burst
+          const arms = 18;
+          for (let i = 0; i < arms; i++) {
+            const a = (Math.PI * 2 * i) / arms + (Math.random() - 0.5) * 0.14;
+            const sp = 3.6 + Math.random() * 2.6;
+            particles.push({
+              x, y, px: x, py: y,
+              vx: Math.cos(a) * sp,
+              vy: Math.sin(a) * sp - 0.4,
+              alpha: 1,
+              decay: 0.011 + Math.random() * 0.008,
+              drag: 0.966,
+              gravity: 0.072,
+              size: 2.5,
+              color: i % 2 === 0 ? primary : secondary,
+              strobe: false,
+              age: 0
+            });
+          }
+        }
+
+        // Cap total particles for smooth 60fps on phones
+        if (particles.length > 900) {
+          particles.splice(0, particles.length - 900);
         }
       }
 
-      function triggerFireworks(bursts = 6) {
-        for (let i = 0; i < bursts; i++) {
+      function launchRocket(targetX = null, targetY = null, styleOverride = null) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const tx = targetX !== null ? targetX : w * (0.14 + Math.random() * 0.72);
+        const ty = targetY !== null ? targetY : h * (0.14 + Math.random() * 0.34);
+        const sx = tx + (Math.random() - 0.5) * Math.min(180, w * 0.25);
+        const sy = h + 12;
+        const flightFrames = 34 + Math.random() * 18;
+        const gravity = 0.12;
+        const vx = (tx - sx) / flightFrames;
+        const vy = (ty - sy - 0.5 * gravity * flightFrames * flightFrames) / flightFrames;
+        const pal = getFireworkPalette();
+        rockets.push({
+          x: sx, y: sy, px: sx, py: sy,
+          vx, vy, gravity,
+          tx, ty,
+          color: pal[0],
+          style: styleOverride,
+          framesLeft: Math.ceil(flightFrames)
+        });
+      }
+
+      function triggerFireworks(count = 5) {
+        for (let i = 0; i < count; i++) {
           setTimeout(() => {
-            spawnBurst(
-              window.innerWidth * (0.18 + Math.random() * 0.64),
-              window.innerHeight * (0.14 + Math.random() * 0.42)
-            );
-          }, i * 240);
+            if (!document.hidden) launchRocket();
+          }, i * 210);
         }
+      }
+
+      function stopNewYearShow() {
+        showActive = false;
+        showFinaleFired = false;
+        if (showLoopTimer) {
+          clearTimeout(showLoopTimer);
+          showLoopTimer = null;
+        }
+        document.body.classList.remove("celebrating");
+        if (els.celebrateBar) els.celebrateBar.classList.remove("show");
+      }
+
+      function scheduleNextShowWave() {
+        if (!showActive) return;
+        const rem = showEndTime - performance.now();
+        if (rem <= 0) {
+          stopNewYearShow();
+          return;
+        }
+        if (!document.hidden) {
+          // Grand Finale burst in final 4 seconds
+          if (rem < 4200 && !showFinaleFired) {
+            showFinaleFired = true;
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            [0.16, 0.3, 0.44, 0.56, 0.7, 0.84].forEach((ratio, idx) => {
+              setTimeout(() => {
+                if (showActive && !document.hidden) {
+                  launchRocket(w * ratio, h * (0.16 + (idx % 2) * 0.12), idx % 2 === 0 ? "willow" : "chrysanthemum");
+                }
+              }, idx * 140);
+            });
+          } else {
+            launchRocket();
+            if (Math.random() < 0.45) {
+              setTimeout(() => {
+                if (showActive && !document.hidden) launchRocket();
+              }, 160 + Math.random() * 140);
+            }
+          }
+        }
+        const delay = rem < 4200 ? 680 : (460 + Math.random() * 440);
+        showLoopTimer = setTimeout(scheduleNextShowWave, delay);
+      }
+
+      function startNewYearShow(yearVal, durationMs = 30000, isEvent = false) {
+        stopNewYearShow();
+        showActive = true;
+        showIsEvent = isEvent;
+        showYearLabel = yearVal;
+        showEndTime = performance.now() + durationMs;
+        showFinaleFired = false;
+
+        const t = getT();
+        if (els.celebrateText) {
+          els.celebrateText.textContent = isEvent
+            ? t.celebrateEventBanner
+            : t.celebrateBanner(yearVal);
+        }
+        if (els.celebrateBar) els.celebrateBar.classList.add("show");
+        document.body.classList.add("celebrating");
+        playNewYearChime();
+
+        // Opening 3-rocket synchronized fan salvo
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        launchRocket(w * 0.25, h * 0.24, "chrysanthemum");
+        setTimeout(() => launchRocket(w * 0.5, h * 0.18, "willow"), 130);
+        setTimeout(() => launchRocket(w * 0.75, h * 0.24, "doubleRing"), 260);
+
+        showLoopTimer = setTimeout(scheduleNextShowWave, 750);
+      }
+
+      function startNewYearPreview() {
+        closeDrawer();
+        closeDockMore();
+        stopNewYearShow();
+        previewTargetYear = getActiveTargetYear(new Date());
+        previewEndPerf = performance.now() + 5000;
+        previewLastSec = -1;
+        showToast(getT().testPreviewToast);
       }
 
       function renderFx() {
-        if (particles.length === 0) return;
+        if (rockets.length === 0 && particles.length === 0 && flashes.length === 0) return;
         ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-        particles = particles.filter((p) => p.alpha > 0.02);
-        for (const p of particles) {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vx *= 0.988;
-          p.vy = p.vy * 0.988 + 0.045;
-          p.alpha -= p.decay;
-          ctx.globalAlpha = p.alpha;
-          ctx.fillStyle = p.color;
+
+        // Update & draw explosion flashes
+        flashes = flashes.filter((f) => f.alpha > 0.01);
+        for (const f of flashes) {
+          f.r += (f.maxR - f.r) * 0.16;
+          f.alpha *= 0.86;
+          const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+          grad.addColorStop(0, f.color);
+          grad.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.globalAlpha = f.alpha;
+          ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
           ctx.fill();
         }
+
+        // Update & draw rising rockets
+        const nextRockets = [];
+        for (const r of rockets) {
+          r.px = r.x;
+          r.py = r.y;
+          r.x += r.vx;
+          r.y += r.vy;
+          r.vy += r.gravity;
+          r.framesLeft--;
+
+          // Glowing rising comet tail
+          ctx.globalAlpha = 0.92;
+          ctx.strokeStyle = r.color;
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(r.px, r.py);
+          ctx.lineTo(r.x, r.y);
+          ctx.stroke();
+
+          ctx.fillStyle = isLightActive() ? r.color : "#ffffff";
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Tiny trailing sparks from rocket thruster
+          if (Math.random() < 0.65) {
+            particles.push({
+              x: r.x, y: r.y, px: r.x, py: r.y,
+              vx: (Math.random() - 0.5) * 0.8,
+              vy: 0.6 + Math.random() * 1.1,
+              alpha: 0.72,
+              decay: 0.055,
+              drag: 0.95,
+              gravity: 0.03,
+              size: 1.2,
+              color: isLightActive() ? "#d97706" : "#fef08a",
+              strobe: false,
+              age: 0
+            });
+          }
+
+          if (r.framesLeft <= 0 || r.vy >= 0) {
+            spawnBurst(r.x, r.y, r.style);
+          } else {
+            nextRockets.push(r);
+          }
+        }
+        rockets = nextRockets;
+
+        // Update & draw burst particles with luminous trails
+        particles = particles.filter((p) => p.alpha > 0.025);
+        for (const p of particles) {
+          p.px = p.x;
+          p.py = p.y;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.alpha -= p.decay;
+          p.age += 1;
+
+          const flicker = p.strobe ? (0.45 + 0.55 * Math.abs(Math.sin(p.age * 0.55))) : 1;
+          const a = Math.max(0, p.alpha * flicker);
+
+          ctx.globalAlpha = a * 0.72;
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = Math.max(1, p.size * 0.9);
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(p.px, p.py);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+
+          ctx.globalAlpha = a;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
         ctx.globalAlpha = 1;
-        if (particles.length === 0) ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        if (rockets.length === 0 && particles.length === 0 && flashes.length === 0) {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        }
       }
 
       // Compact Dock Popover (•••)
@@ -3895,6 +4401,9 @@
       bindToggle(els.togSound, "soundOn", false);
       bindToggle(els.togBurnIn, "oledShift", false);
       bindToggle(els.togWakeLock, "wakeLock", false);
+      bindToggle(els.togAutoFx, "autoFireworks", false);
+      if (els.btnTestNewYear) els.btnTestNewYear.addEventListener("click", startNewYearPreview);
+      if (els.btnStopShow) els.btnStopShow.addEventListener("click", stopNewYearShow);
 
       els.txtCustomSub.addEventListener("input", (e) => {
         cfg.customSub = e.target.value;
